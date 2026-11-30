@@ -3,6 +3,335 @@
 <head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
 
 <body>
+	<style>
+
+	/* =========================================
+	   MAGISTRAL - TOMA LA ORDEN
+	========================================= */
+
+	body {
+	    background: #f4f4f4 !important;
+	    color: #111 !important;
+	    font-family: Arial, sans-serif;
+	}
+
+	/* BARRA DE NAVEGACIÓN */
+	body > header {
+	    background: #050505 !important;
+	    min-height: 95px;
+	}
+
+	body > header .navbar {
+	    background: #050505 !important;
+	    min-height: 95px;
+	    padding: 10px 5% !important;
+	}
+
+	body > header img {
+	    height: 65px !important;
+	    width: auto !important;
+	    max-width: 260px !important;
+	    object-fit: contain !important;
+	}
+
+	body > header a,
+	body > header .nav-link,
+	body > header .navbar-brand {
+	    color: white !important;
+	}
+
+	/* CONTENIDO */
+	.section {
+	    padding: 45px 0 70px !important;
+	}
+
+	.section > .container {
+	    max-width: 1320px !important;
+	}
+
+	/* ENCABEZADO */
+	.page-head {
+	    padding: 20px 0 30px !important;
+	    margin-bottom: 25px !important;
+	    border-bottom: 1px solid #ddd;
+	}
+
+	.page-head .section-kicker {
+	    color: #777 !important;
+	    font-size: 11px;
+	    font-weight: 800;
+	    letter-spacing: 2px;
+	}
+
+	.page-head h1 {
+	    color: #050505 !important;
+	    font-size: 48px !important;
+	    font-weight: 900 !important;
+	    margin: 12px 0 !important;
+	    letter-spacing: -2px;
+	}
+
+	.page-head p {
+	    color: #666 !important;
+	    font-size: 15px;
+	}
+
+	/* CATEGORÍAS */
+	.cat-nav {
+	    display: flex !important;
+	    flex-wrap: wrap;
+	    gap: 10px;
+	    padding: 15px !important;
+	    margin-bottom: 25px;
+	    background: white !important;
+	    border: 1px solid #ddd;
+	}
+
+	.cat-pill {
+	    display: inline-flex !important;
+	    align-items: center;
+	    padding: 11px 17px !important;
+	    background: white !important;
+	    color: #111 !important;
+	    border: 1px solid #222 !important;
+	    text-decoration: none !important;
+	    font-size: 13px;
+	    font-weight: 700;
+	}
+
+	.cat-pill:hover {
+	    background: #050505 !important;
+	    color: white !important;
+	}
+
+	/* TARJETAS DE CATEGORÍAS */
+	.menu-block {
+	    background: white !important;
+	    border: 1px solid #ddd !important;
+	    margin-bottom: 25px !important;
+	    overflow: hidden;
+	}
+
+	.menu-block-top {
+	    display: flex;
+	    justify-content: space-between;
+	    align-items: center;
+	    gap: 10px;
+	    padding: 20px 23px !important;
+	    background: #050505 !important;
+	}
+
+	.menu-block-top h3 {
+	    color: white !important;
+	    font-size: 21px !important;
+	    font-weight: 800 !important;
+	    margin: 0 !important;
+	}
+
+	.menu-tag {
+	    background: white !important;
+	    color: #050505 !important;
+	    padding: 7px 10px;
+	    font-size: 11px;
+	    font-weight: 800;
+	}
+
+	/* PRODUCTOS */
+	.plato {
+	    display: flex !important;
+	    justify-content: space-between !important;
+	    align-items: center !important;
+	    gap: 20px;
+	    padding: 22px !important;
+	    background: white !important;
+	    border-bottom: 1px solid #eee !important;
+	}
+
+	.plato:last-child {
+	    border-bottom: none !important;
+	}
+
+	.plato:hover {
+	    background: #fafafa !important;
+	}
+
+	.plato h4 {
+	    color: #111 !important;
+	    font-size: 18px !important;
+	    font-weight: 800 !important;
+	    margin: 0 0 8px !important;
+	}
+
+	.plato p {
+	    color: #777 !important;
+	    font-size: 13px !important;
+	    margin: 0 !important;
+	    line-height: 1.6;
+	}
+
+	.plato-controles {
+	    display: flex !important;
+	    flex-direction: column;
+	    align-items: flex-end;
+	    gap: 12px;
+	    min-width: 145px;
+	}
+
+	.plato-precio {
+	    color: #050505 !important;
+	    font-size: 17px !important;
+	    font-weight: 900 !important;
+	}
+
+	/* BOTONES DE CANTIDAD */
+	.qty {
+	    display: flex !important;
+	    align-items: center;
+	    border: 1px solid #ccc !important;
+	    overflow: hidden;
+	}
+
+	.qty button {
+	    width: 38px !important;
+	    height: 38px !important;
+	    border: none !important;
+	    background: #050505 !important;
+	    color: white !important;
+	    font-size: 20px !important;
+	    cursor: pointer;
+	}
+
+	.qty input {
+	    width: 48px !important;
+	    height: 38px !important;
+	    padding: 0 !important;
+	    text-align: center;
+	    border: none !important;
+	    background: white !important;
+	    color: #111 !important;
+	    font-weight: 800;
+	}
+
+	/* RESUMEN DEL PEDIDO */
+	.resumen {
+	    position: sticky;
+	    top: 20px;
+	    background: white !important;
+	    border: 1px solid #ddd !important;
+	    border-top: 5px solid #050505 !important;
+	    padding: 25px !important;
+	    box-shadow: 0 8px 25px rgba(0,0,0,.05);
+	}
+
+	.resumen h3 {
+	    color: #050505 !important;
+	    font-size: 28px !important;
+	    font-weight: 900 !important;
+	    margin-bottom: 5px !important;
+	}
+
+	.resumen .section-kicker {
+	    display: block;
+	    color: #777 !important;
+	    font-size: 10px;
+	    font-weight: 800;
+	    letter-spacing: 2px;
+	    margin-bottom: 20px;
+	}
+
+	.resumen label.lbl {
+	    display: block;
+	    color: #555 !important;
+	    font-size: 11px !important;
+	    font-weight: 800;
+	    margin: 18px 0 8px !important;
+	}
+
+	.resumen .form-control {
+	    min-height: 46px;
+	    border: 1px solid #ccc !important;
+	    border-radius: 0 !important;
+	    box-shadow: none !important;
+	}
+
+	.resumen-lista {
+	    padding: 15px 0 !important;
+	    margin-top: 15px !important;
+	    border-top: 1px solid #ddd;
+	    min-height: 80px;
+	}
+
+	.resumen-item {
+	    display: flex;
+	    justify-content: space-between;
+	    gap: 10px;
+	    padding: 9px 0;
+	    border-bottom: 1px solid #eee;
+	    font-size: 12px;
+	}
+
+	.resumen-total {
+	    display: flex;
+	    justify-content: space-between;
+	    padding: 18px 0 !important;
+	    border-top: 2px solid #050505;
+	    color: #050505;
+	    font-size: 22px !important;
+	    font-weight: 900 !important;
+	}
+
+	.resumen-acciones {
+	    display: flex;
+	    flex-direction: column;
+	    gap: 10px;
+	}
+
+	.resumen-acciones button {
+	    width: 100%;
+	    min-height: 47px;
+	    border-radius: 0 !important;
+	    font-weight: 800;
+	}
+
+	/* MENSAJES */
+	.alert-m {
+	    padding: 15px;
+	    background: white;
+	    border-left: 4px solid #050505;
+	    margin-bottom: 20px;
+	}
+
+	/* RESPONSIVE */
+	@media(max-width: 991px) {
+	    .resumen {
+	        position: static;
+	        margin-top: 20px;
+	    }
+	}
+
+	@media(max-width: 600px) {
+	    .page-head h1 {
+	        font-size: 37px !important;
+	    }
+
+	    .plato {
+	        align-items: flex-start !important;
+	        flex-direction: column;
+	    }
+
+	    .plato-controles {
+	        width: 100%;
+	        flex-direction: row;
+	        justify-content: space-between;
+	        align-items: center;
+	    }
+
+	    body > header img {
+	        height: 50px !important;
+	        max-width: 200px !important;
+	    }
+	}
+	</style>
 
 <header th:replace="~{fragmentos/navbar_mesero :: navbar('mesas')}"></header>
 

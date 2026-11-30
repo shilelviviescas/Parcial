@@ -1,22 +1,402 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
 
 <body>
 
 <header th:replace="~{fragmentos/navbar_mesero :: navbar('pedidos')}"></header>
 
+<style>
+    /* =====================================
+       DETALLE DEL PEDIDO - MAGISTRAL
+    ===================================== */
+
+    body {
+        background: #f5f5f5;
+        color: #080808;
+        overflow-x: hidden;
+    }
+
+    .section {
+        padding: 45px 0 70px;
+    }
+
+    .section > .container {
+        max-width: 1240px;
+    }
+
+    .page-head {
+        padding: 25px 0 30px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .page-head .section-kicker {
+        color: #777;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 3px;
+    }
+
+    .page-head h1 {
+        color: #050505;
+        font-size: clamp(38px, 5vw, 58px);
+        font-weight: 900;
+        letter-spacing: -2px;
+        margin: 12px 0;
+    }
+
+    .page-head p {
+        color: #777;
+        font-size: 14px;
+    }
+
+    /* MENSAJES */
+
+    .alert-m {
+        background: white;
+        border: 1px solid #ddd;
+        border-left: 5px solid #050505;
+        border-radius: 8px;
+        padding: 15px 20px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* TABLA */
+
+    .tabla-wrap {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow-x: auto;
+    }
+
+    .tabla-m {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+    }
+
+    .tabla-m thead {
+        background: #050505;
+        color: white;
+    }
+
+    .tabla-m th {
+        padding: 17px 15px;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .tabla-m td {
+        padding: 17px 15px;
+        border-bottom: 1px solid #eee;
+        font-size: 13px;
+    }
+
+    .tabla-m tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .tabla-m tbody tr:hover {
+        background: #fafafa;
+    }
+
+    /* PANEL DERECHO */
+
+    .card-m {
+        background: white;
+        border: 1px solid #ddd;
+        border-top: 6px solid #050505;
+        border-radius: 0;
+        padding: 28px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.04);
+    }
+
+    .card-m .resumen-kicker {
+        color: #777;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 3px;
+        margin-bottom: 12px;
+    }
+
+    .card-m h3 {
+        font-size: 27px;
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 22px;
+    }
+
+    .dato-label {
+        color: #777;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .dato-valor {
+        font-size: 34px;
+        font-weight: 900;
+        color: #050505;
+    }
+
+    .panel-seccion {
+        padding: 18px 0;
+        border-top: 1px solid #e8e8e8;
+    }
+
+    /* ESTADOS */
+
+    .chip {
+        display: inline-block;
+        padding: 10px 15px;
+        background: #050505;
+        color: white;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .chip.gris {
+        background: #777;
+    }
+
+    .chip.preparacion {
+        background: #ededed;
+        color: #111;
+        border: 1px solid #ccc;
+    }
+
+    .chip.listo {
+        background: #050505;
+        color: white;
+        border: 1px solid #050505;
+    }
+
+    /* BOTONES */
+
+    .btn-m,
+    .btn-m-outline {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 47px;
+        padding: 12px 16px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        border-radius: 0;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .btn-m {
+        background: #050505;
+        color: white;
+        border: 1px solid #050505;
+    }
+
+    .btn-m:hover {
+        background: #333;
+        color: white;
+    }
+
+    .btn-m-outline {
+        background: white;
+        color: #050505;
+        border: 1px solid #ccc;
+    }
+
+    .btn-m-outline:hover {
+        background: #eee;
+        color: #050505;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 991px) {
+        .card-m {
+            margin-top: 20px;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .section {
+            padding: 25px 0 45px;
+        }
+
+        .page-head h1 {
+            font-size: 38px;
+        }
+
+        .card-m {
+            padding: 20px;
+        }
+
+        .dato-valor {
+            font-size: 29px;
+        }
+    }
+
+	/* =========================================
+	   CORRECCIONES VISUALES PEDIDO DETALLE
+	========================================= */
+
+	/* Evitar desplazamiento horizontal de toda la página */
+	html, body {
+	    width: 100%;
+	    max-width: 100%;
+	    overflow-x: hidden !important;
+	    box-sizing: border-box;
+	}
+
+	*, *::before, *::after {
+	    box-sizing: border-box;
+	}
+
+	/* NAVBAR MAGISTRAL */
+	header {
+	    width: 100%;
+	    max-width: 100%;
+	    background: #050505 !important;
+	}
+
+	header .navbar {
+	    min-height: 90px !important;
+	    height: auto !important;
+	    padding: 8px 5% !important;
+	    background: #050505 !important;
+	}
+
+	header .navbar-brand {
+	    display: flex !important;
+	    align-items: center;
+	    max-width: 290px;
+	    overflow: hidden;
+	}
+
+	header .navbar-brand img,
+	header .navbar img {
+	    width: auto !important;
+	    height: 62px !important;
+	    max-width: 260px !important;
+	    object-fit: contain !important;
+	}
+
+	header .navbar a,
+	header .navbar .nav-link {
+	    color: #fff !important;
+	}
+
+	/* ALINEACIÓN DE LA PORTADA */
+	.detalle-hero {
+	    width: 100%;
+	    overflow: hidden;
+	}
+
+	.detalle-hero .contenedor {
+	    width: min(1240px, calc(100% - 40px)) !important;
+	    max-width: 1240px !important;
+	    margin-left: auto !important;
+	    margin-right: auto !important;
+	}
+
+	/* CONTENIDO PRINCIPAL */
+	.detalle-pedido {
+	    width: 100%;
+	    overflow: hidden;
+	}
+
+	.detalle-pedido .contenedor {
+	    width: min(1240px, calc(100% - 40px)) !important;
+	    max-width: 1240px !important;
+	    margin-left: auto !important;
+	    margin-right: auto !important;
+	}
+
+	/* TABLA SIN DESBORDAR LA PANTALLA */
+	.detalle-tabla-card {
+	    width: 100%;
+	    max-width: 100%;
+	    overflow: hidden;
+	}
+
+	.detalle-tabla-scroll {
+	    width: 100%;
+	    max-width: 100%;
+	    overflow-x: auto !important;
+	}
+
+	/* PANEL LATERAL */
+	.detalle-panel {
+	    width: 100%;
+	    max-width: 100%;
+	}
+
+	/* PANTALLAS PEQUEÑAS */
+	@media (max-width: 768px) {
+
+	    header .navbar {
+	        min-height: 72px !important;
+	    }
+
+	    header .navbar-brand img,
+	    header .navbar img {
+	        height: 48px !important;
+	        max-width: 200px !important;
+	    }
+
+	    .detalle-hero .contenedor,
+	    .detalle-pedido .contenedor {
+	        width: calc(100% - 28px) !important;
+	    }
+
+	    .detalle-hero h1 {
+	        font-size: 38px !important;
+	        overflow-wrap: anywhere;
+	    }
+	}
+
+</style>
+
 <main class="section">
+
     <div class="container">
 
+        <!-- ENCABEZADO DEL PEDIDO -->
+
         <div class="page-head">
+
             <span class="section-kicker">
-                Orden <span th:text="${pedido.numeroOrden > 0 ? '#' + pedido.numeroOrden : '-'}">#1</span>
-                · Mesa <span th:text="${pedido.numeroMesa}">1</span>
+                ORDEN
+                <span th:text="${pedido.numeroOrden > 0 ? '#' + pedido.numeroOrden : '-'}">#1</span>
+                · MESA
+                <span th:text="${pedido.numeroMesa}">1</span>
             </span>
+
             <h1 th:text="${pedido.nombreCliente}">Cliente</h1>
-            <p th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</p>
+
+            <p th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">
+                01/01/2026 12:00
+            </p>
+
         </div>
+
+        <!-- MENSAJES -->
 
         <div class="alert-m" role="status" th:if="${mensaje != null}">
             <i class="bi bi-check-circle-fill"></i>
@@ -30,104 +410,236 @@
 
         <div class="row g-4">
 
-            <!-- DETALLE DE PLATOS -->
+            <!-- COLUMNA IZQUIERDA: PRODUCTOS -->
+
             <div class="col-lg-8">
-                <div class="tabla-wrap">
-                    <table class="tabla-m">
-                        <thead>
-                        <tr>
-                            <th>Plato</th>
-                            <th class="text-center">Cant.</th>
-                            <th class="text-center">Pagadas</th>
-                            <th>Precio</th>
-                            <th class="text-end">Subtotal</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="item : ${pedido.items}">
-                            <td><strong th:text="${item.nombre}">Plato</strong></td>
-                            <td class="text-center" th:text="${item.cantidad}">1</td>
-                            <td class="text-center" th:text="${item.cantidadPagada}">0</td>
-                            <td th:text="'$ ' + ${#numbers.formatDecimal(item.precioUnitario, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
-                            <td class="text-end"
-                                th:text="'$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
-                        </tr>
-                        </tbody>
-                    </table>
+
+                <div class="mb-3">
+                    <div class="dato-label">INFORMACIÓN DE LA ORDEN</div>
+                    <h3 class="fw-bold">Productos solicitados</h3>
+                    <p class="text-secondary">
+                        Detalle de los platos registrados en este pedido.
+                    </p>
                 </div>
+
+                <div class="tabla-wrap">
+
+                    <table class="tabla-m">
+
+                        <thead>
+                            <tr>
+                                <th>Plato</th>
+                                <th class="text-center">Cant.</th>
+                                <th class="text-center">Pagadas</th>
+                                <th>Precio</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="item : ${pedido.items}">
+
+                                <td>
+                                    <strong th:text="${item.nombre}">
+                                        Plato
+                                    </strong>
+                                </td>
+
+                                <td class="text-center"
+                                    th:text="${item.cantidad}">
+                                    1
+                                </td>
+
+                                <td class="text-center"
+                                    th:text="${item.cantidadPagada}">
+                                    0
+                                </td>
+
+                                <td th:text="'$ ' + ${#numbers.formatDecimal(item.precioUnitario, 1, 'POINT', 0, 'COMMA')}">
+                                    $ 0
+                                </td>
+
+                                <td class="text-end"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">
+                                    $ 0
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
 
-            <!-- ESTADO, TOTAL Y ACCIONES -->
+            <!-- COLUMNA DERECHA: RESUMEN -->
+
             <div class="col-lg-4">
+
                 <div class="card-m">
 
-                    <div class="mb-3">
-                        <div class="dato-label">Estado</div>
+                    <div class="resumen-kicker">
+                        RESUMEN FINANCIERO
+                    </div>
+
+                    <h3>Resumen del pedido</h3>
+
+                    <!-- ESTADO DE PAGO -->
+
+                    <div class="panel-seccion">
+
+                        <div class="dato-label">
+                            Estado de pago
+                        </div>
+
                         <span class="chip"
-                              th:classappend="${pedido.estado == 'TOMADO'} ? 'negro' : (${pedido.estado == 'CANCELADO'} ? 'gris')"
-                              th:text="${pedido.estado == 'TOMADO' ? 'Por cobrar' : (pedido.estado == 'PAGADO' ? 'Pagado' : (pedido.estado == 'CANCELADO' ? 'Cancelado' : 'Finalizado'))}">Por cobrar</span>
-                        <span class="chip ms-1"
-                              th:if="${pedido.estado == 'TOMADO' and pedido.totalPendiente < pedido.total}">Pago parcial</span>
+                              th:classappend="${pedido.estado == 'CANCELADO' or pedido.estado == 'FINALIZADO'} ? ' gris' : ''"
+                              th:text="${pedido.estado == 'TOMADO' ? 'Por cobrar' : (pedido.estado == 'PAGADO' ? 'Pagado' : (pedido.estado == 'CANCELADO' ? 'Cancelado' : 'Finalizado'))}">
+                            Por cobrar
+                        </span>
+
+                        <span class="chip gris mt-2"
+                              th:if="${pedido.estado == 'TOMADO' and pedido.totalPendiente < pedido.total}">
+                            Pago parcial
+                        </span>
+
                     </div>
 
-                    <div class="mb-3">
-                        <div class="dato-label">Total</div>
+                    <!-- ESTADO DE PREPARACIÓN -->
+
+                    <div class="panel-seccion"
+                         th:if="${pedido.estado != 'CANCELADO'}">
+
+                        <div class="dato-label">
+                            Estado de preparación
+                        </div>
+
+                        <span class="chip preparacion"
+                              th:classappend="${pedido.estadoPreparacion == 'LISTO'} ? ' listo' : ''"
+                              th:text="${pedido.estadoPreparacion == null or pedido.estadoPreparacion == 'RECIBIDO'
+                                        ? 'Recibido en cocina'
+                                        : (pedido.estadoPreparacion == 'EN_PREPARACION'
+                                        ? 'En preparación'
+                                        : (pedido.estadoPreparacion == 'LISTO'
+                                        ? 'Listo para servir'
+                                        : 'Pendiente'))}">
+                            Recibido en cocina
+                        </span>
+
+                        <p class="text-secondary mt-2 mb-0"
+                           style="font-size: 12px;"
+                           th:text="${pedido.estadoPreparacion == 'LISTO'
+                                     ? 'La cocina terminó de preparar este pedido.'
+                                     : (pedido.estadoPreparacion == 'EN_PREPARACION'
+                                     ? 'El personal de cocina está preparando los productos.'
+                                     : 'El pedido fue enviado y está pendiente de preparación.')}">
+                            El pedido está pendiente de preparación.
+                        </p>
+
+                    </div>
+
+                    <!-- TOTAL -->
+
+                    <div class="panel-seccion">
+
+                        <div class="dato-label">
+                            Total del pedido
+                        </div>
+
                         <div class="dato-valor"
-                             th:style="${pedido.estado == 'CANCELADO'} ? 'font-family: var(--titulo); font-size: 2rem; font-weight: 900; text-decoration: line-through; color: #777777;' : 'font-family: var(--titulo); font-size: 2rem; font-weight: 900;'"
-                             th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$ 0</div>
+                             th:style="${pedido.estado == 'CANCELADO'} ? 'text-decoration: line-through; color: #777;' : ''"
+                             th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">
+                            $ 0
+                        </div>
+
                     </div>
 
-                    <div class="mb-3" th:if="${pedido.estado == 'TOMADO' and pedido.totalPendiente < pedido.total}">
-                        <div class="dato-label">Por cobrar</div>
+                    <!-- SALDO PENDIENTE -->
+
+                    <div class="panel-seccion"
+                         th:if="${pedido.estado == 'TOMADO' and pedido.totalPendiente < pedido.total}">
+
+                        <div class="dato-label">
+                            Por cobrar
+                        </div>
+
                         <div class="dato-valor"
-                             th:text="'$ ' + ${#numbers.formatDecimal(pedido.totalPendiente, 1, 'POINT', 0, 'COMMA')}">$ 0</div>
+                             style="font-size: 25px;"
+                             th:text="'$ ' + ${#numbers.formatDecimal(pedido.totalPendiente, 1, 'POINT', 0, 'COMMA')}">
+                            $ 0
+                        </div>
+
                     </div>
 
-                    <p class="text-secondary" th:if="${pedido.estado == 'TOMADO'}">
+                    <!-- MENSAJES SEGÚN ESTADO -->
+
+                    <p class="text-secondary"
+                       th:if="${pedido.estado == 'TOMADO'}">
                         El cajero cobra este pedido. Si el cliente se va sin pedir, puedes cancelarlo.
                     </p>
 
-                    <p class="text-secondary" th:if="${pedido.estado == 'PAGADO' and mesaOcupada}">
+                    <p class="text-secondary"
+                       th:if="${pedido.estado == 'PAGADO' and mesaOcupada}">
                         El cliente ya pagó y la mesa sigue ocupada. Libérala cuando se vaya.
                     </p>
 
-                    <p class="text-secondary" th:if="${pedido.estado == 'PAGADO' and !mesaOcupada}">
+                    <p class="text-secondary"
+                       th:if="${pedido.estado == 'PAGADO' and !mesaOcupada}">
                         El cliente ya pagó y la mesa está libre.
                     </p>
 
-                    <div class="d-flex flex-column gap-2">
+                    <!-- ACCIONES -->
 
-                        <!-- Pedido pagado con la mesa todavía ocupada -->
+                    <div class="d-flex flex-column gap-2 mt-4">
+
+                        <!-- LIBERAR MESA -->
+
                         <form th:if="${pedido.estado == 'PAGADO' and mesaOcupada}"
                               th:action="@{/mesero/pedidos/{id}/liberar-mesa(id=${pedido.id})}"
                               method="post">
-                            <button type="submit" class="btn-m btn-block">
-                                <i class="bi bi-door-open"></i> Liberar mesa
+
+                            <button type="submit" class="btn-m">
+                                <i class="bi bi-door-open"></i>
+                                Liberar mesa
                             </button>
+
                         </form>
 
-                        <!-- Solo se cancela un pedido activo que todavía no tiene pagos -->
+                        <!-- CANCELAR PEDIDO -->
+
                         <form th:if="${pedido.estado == 'TOMADO' and pedido.totalPendiente >= pedido.total}"
                               th:action="@{/mesero/pedidos/{id}/cancelar(id=${pedido.id})}"
                               method="post"
                               onsubmit="return confirm('¿Seguro que quieres cancelar este pedido? No contará como venta.');">
-                            <button type="submit" class="btn-m-outline btn-block">
-                                <i class="bi bi-x-circle"></i> Cancelar pedido
+
+                            <button type="submit" class="btn-m-outline">
+                                <i class="bi bi-x-circle"></i>
+                                Cancelar pedido
                             </button>
+
                         </form>
 
-                        <a class="btn-m-outline btn-block" th:href="@{/mesero/mesas}">
-                            <i class="bi bi-arrow-left"></i> Volver a las mesas
+                        <!-- VOLVER -->
+
+                        <a class="btn-m-outline"
+                           th:href="@{/mesero/mesas}">
+                            <i class="bi bi-arrow-left"></i>
+                            Volver a las mesas
                         </a>
 
                     </div>
 
                 </div>
+
             </div>
 
         </div>
 
     </div>
+
 </main>
 
 <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>

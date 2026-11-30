@@ -1,8 +1,6 @@
 package com.pos_magistral.app.controladores;
-
 import java.time.LocalDate;
 import java.util.List;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,23 +9,23 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import com.pos_magistral.app.entidades.pago;
 import com.pos_magistral.app.entidades.usuario;
 import com.pos_magistral.app.repositorio.caja_repositorio;
 import com.pos_magistral.app.repositorio.pago_repositorio;
 import com.pos_magistral.app.repositorio.usuario_repositorio;
-
 import jakarta.servlet.http.HttpSession;
-
 @Controller
 public class admin_web {
-
+    // Roles que el administrador puede crear
+    private static final List<String> ROLES_CREABLES = List.of(
+            usuario.ROL_CAJERO, usuario.ROL_MESERO, usuario.ROL_CLIENTE,
+            usuario.ROL_COCINERO, usuario.ROL_BODEGA, usuario.ROL_DOMICILIARIO,
+            usuario.ROL_GERENTE, usuario.ROL_ANFITRION, usuario.ROL_CHEF);
     private final usuario_repositorio usuarioRepo;
     private final caja_repositorio cajaRepo;
     private final pago_repositorio pagoRepo;
     private final PasswordEncoder codificador;
-
     public admin_web(usuario_repositorio usuarioRepo, caja_repositorio cajaRepo,
                      pago_repositorio pagoRepo, PasswordEncoder codificador) {
         this.usuarioRepo = usuarioRepo;
@@ -35,18 +33,15 @@ public class admin_web {
         this.pagoRepo = pagoRepo;
         this.codificador = codificador;
     }
-
     @GetMapping("/admin/panel")
     public String panel(@RequestParam(value = "editar", required = false) String editarId,
                         HttpSession sesion, Model m) {
         LocalDate hoy = LocalDate.now();
         LocalDate iniMes = hoy.withDayOfMonth(1);
-
         List<pago> delDia = pagoRepo.findByFechaBetweenOrderByFechaAsc(
                 hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
         List<pago> delMes = pagoRepo.findByFechaBetweenOrderByFechaAsc(
                 iniMes.atStartOfDay(), iniMes.plusMonths(1).atStartOfDay());
-
         m.addAttribute("titulo", "Administración | MAGISTRAL");
         m.addAttribute("nombre", sesion.getAttribute("usuarioNombre"));
         m.addAttribute("ventasDia", suma(delDia));
@@ -60,7 +55,6 @@ public class admin_web {
         }
         return "admin/panel";
     }
-
     @PostMapping("/admin/usuarios/crear")
     public String crear(@RequestParam("nombre") String nombre,
                         @RequestParam("correo") String correo,
@@ -70,7 +64,7 @@ public class admin_web {
         String c = correo.trim().toLowerCase();
         if (nombre.isBlank() || c.isEmpty() || clave.length() < 6) {
             ra.addFlashAttribute("error", "Completa los campos (clave mínimo 6 caracteres).");
-        } else if (!List.of(usuario.ROL_CAJERO, usuario.ROL_MESERO, usuario.ROL_CLIENTE).contains(rol)) {
+        } else if (!ROLES_CREABLES.contains(rol)) {
             ra.addFlashAttribute("error", "Rol no válido.");
         } else if (usuarioRepo.existsByCorreo(c)) {
             ra.addFlashAttribute("error", "Ya existe un usuario con ese correo.");
@@ -80,7 +74,6 @@ public class admin_web {
         }
         return "redirect:/admin/panel";
     }
-
     @PostMapping("/admin/usuarios/{id}/actualizar")
     public String actualizar(@PathVariable("id") String id,
                              @RequestParam("nombre") String nombre,
@@ -98,7 +91,6 @@ public class admin_web {
         }, () -> ra.addFlashAttribute("error", "Usuario no encontrado."));
         return "redirect:/admin/panel";
     }
-
     private static double suma(List<pago> pagos) {
         return pagos.stream().mapToDouble(p -> p.getTotal() == null ? 0 : p.getTotal()).sum();
     }

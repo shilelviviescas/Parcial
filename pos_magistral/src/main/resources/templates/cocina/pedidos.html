@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis pedidos | MAGISTRAL</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --negro: #171717;
+            --gris: #f4f4f4;
+            --gris-texto: #777;
+            --blanco: #fff;
+            --borde: #e9e9e9;
+            --acento: #b8864b;
+        }
+
+        body {
+            background: var(--gris);
+            color: var(--negro);
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: var(--negro);
+            padding: 17px 0;
+        }
+
+        .marca {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .marca span {
+            color: var(--acento);
+        }
+
+        .contenedor {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .encabezado h1 {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            color: var(--gris-texto);
+            margin: 0;
+        }
+
+        .bienvenida {
+            background: var(--negro);
+            color: white;
+            padding: 23px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .bienvenida h4 {
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .bienvenida p {
+            color: #d0d0d0;
+            margin: 0;
+        }
+
+        .pedido-card {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 23px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .pedido-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 15px;
+            margin-bottom: 17px;
+        }
+
+        .pedido-numero {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .dato {
+            color: var(--gris-texto);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .valor {
+            font-weight: 600;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f1e5d5;
+            color: #795126;
+        }
+
+        .estado-recibido {
+            background: #e7efff;
+            color: #24539a;
+        }
+
+        .estado-proceso {
+            background: #fff0d5;
+            color: #946000;
+        }
+
+        .estado-listo {
+            background: #e1f2e6;
+            color: #26713c;
+        }
+
+        .lista-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .lista-items li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cantidad {
+            color: var(--acento);
+            font-weight: 800;
+            min-width: 35px;
+        }
+
+        .bloque-estado {
+            background: #f8f8f8;
+            border: 1px solid var(--borde);
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 18px;
+        }
+
+        .btn-magistral {
+            background: var(--negro);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 17px;
+            font-weight: 600;
+        }
+
+        .btn-magistral:hover {
+            background: var(--acento);
+            color: white;
+        }
+
+        .btn-salir {
+            color: white;
+            border: 1px solid #777;
+            border-radius: 8px;
+            padding: 8px 14px;
+            text-decoration: none;
+        }
+
+        .btn-salir:hover {
+            background: white;
+            color: var(--negro);
+        }
+
+        .sin-pedidos {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 15px;
+            padding: 55px 20px;
+            text-align: center;
+            color: var(--gris-texto);
+        }
+
+        .sin-pedidos i {
+            font-size: 45px;
+            color: var(--acento);
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 576px) {
+            .encabezado h1 {
+                font-size: 24px;
+            }
+
+            .pedido-card {
+                padding: 17px;
+            }
+
+            .btn-magistral {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="marca" th:href="@{/cocinero/pedidos}">
+            MAGIS<span>TRAL</span>
+        </a>
+
+        <a class="btn-salir" th:href="@{/logout}">
+            <i class="bi bi-box-arrow-right"></i> Salir
+        </a>
+    </div>
+</nav>
+
+<main class="contenedor">
+
+    <div class="encabezado">
+        <div>
+            <h1><i class="bi bi-fire"></i> Mis pedidos de cocina</h1>
+            <p class="subtitulo">
+                Aquí puedes consultar y actualizar las preparaciones que te asignaron.
+            </p>
+        </div>
+
+        <a th:href="@{/cocinero/pedidos}" class="btn btn-magistral">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </a>
+    </div>
+
+    <!-- Bienvenida -->
+    <div class="bienvenida">
+        <h4>
+            ¡Bienvenido/a,
+            <span th:text="${cocinero.nombre}">Cocinero</span>!
+        </h4>
+        <p>
+            Revisa tus comandas y mantén actualizado el estado de cada preparación.
+        </p>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="bg-white border rounded-4 p-3 h-100">
+                <i class="bi bi-receipt fs-3" style="color:#b8864b"></i>
+                <div class="fs-3 fw-bold"
+                     th:text="${#lists.size(pedidos)}">0</div>
+                <div class="text-secondary small">Pedidos asignados</div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-3">Mis comandas</h4>
+
+    <!-- Cuando no hay pedidos -->
+    <div th:if="${#lists.isEmpty(pedidos)}" class="sin-pedidos">
+        <i class="bi bi-clipboard-check"></i>
+        <h5 class="mt-3 fw-bold">No tienes pedidos asignados</h5>
+        <p class="mb-0">
+            Cuando el CHEF te asigne una comanda, aparecerá en esta pantalla.
+        </p>
+    </div>
+
+    <!-- Pedidos asignados -->
+    <div th:each="p : ${pedidos}" class="pedido-card">
+
+        <div class="pedido-top">
+            <div>
+                <div class="pedido-numero">
+                    Pedido #<span th:text="${p.numeroOrden}"></span>
+                </div>
+
+                <div class="dato">
+                    <i class="bi bi-calendar3"></i>
+                    <span th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+            </div>
+
+            <div>
+                <span class="etiqueta"
+                      th:text="${p.tipo == 'DOMICILIO' ? 'DOMICILIO' : 'MESA'}">
+                </span>
+
+                <span th:if="${p.estadoPreparacion == 'RECIBIDO'}"
+                      class="etiqueta estado-recibido">
+                    RECIBIDO
+                </span>
+
+                <span th:if="${p.estadoPreparacion == 'EN_PREPARACION'}"
+                      class="etiqueta estado-proceso">
+                    EN PREPARACIÓN
+                </span>
+
+                <span th:if="${p.estadoPreparacion == 'LISTO'}"
+                      class="etiqueta estado-listo">
+                    LISTO
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-4">
+                <div class="dato">Cliente</div>
+                <div class="valor" th:text="${p.nombreCliente}"></div>
+            </div>
+
+            <div class="col-md-4" th:if="${!p.domicilio}">
+                <div class="dato">Mesa</div>
+                <div class="valor">
+                    Mesa <span th:text="${p.numeroMesa}"></span>
+                </div>
+            </div>
+
+            <div class="col-md-4" th:if="${p.domicilio}">
+                <div class="dato">Dirección de entrega</div>
+                <div class="valor" th:text="${p.direccion}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato">Asignado por</div>
+                <div class="valor">CHEF</div>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="fw-bold mb-2">
+            <i class="bi bi-egg-fried"></i> Productos que debes preparar
+        </div>
+
+        <ul class="lista-items">
+            <li th:each="item : ${p.items}">
+                <div>
+                    <span class="cantidad"
+                          th:text="${item.cantidad + ' x'}"></span>
+                    <span class="fw-semibold"
+                          th:text="${item.nombre}"></span>
+                </div>
+            </li>
+        </ul>
+
+        <!-- Actualizar preparación -->
+        <div class="bloque-estado">
+
+            <form th:action="@{/cocinero/pedidos/{id}/actualizar(id=${p.id})}"
+                  method="post">
+
+                <label class="form-label fw-bold">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Actualizar estado de preparación
+                </label>
+
+                <div class="row g-2">
+
+                    <div class="col-md-8">
+                        <select name="estadoPreparacion"
+                                class="form-select"
+                                required>
+
+                            <option value="RECIBIDO"
+                                    th:selected="${p.estadoPreparacion == 'RECIBIDO'}">
+                                Recibido
+                            </option>
+
+                            <option value="EN_PREPARACION"
+                                    th:selected="${p.estadoPreparacion == 'EN_PREPARACION'}">
+                                En preparación
+                            </option>
+
+                            <option value="LISTO"
+                                    th:selected="${p.estadoPreparacion == 'LISTO'}">
+                                Listo
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-magistral w-100">
+                            <i class="bi bi-check2-circle"></i>
+                            Guardar estado
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    MAGISTRAL · Sistema de gestión de restaurante
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

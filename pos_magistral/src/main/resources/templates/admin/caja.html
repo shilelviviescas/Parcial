@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+
+<div th:replace="~{fragmentos/sidebar :: sidebar}"></div>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <h1>Aperturas y cierres de caja</h1>
+        <p>Consulta los movimientos y cierres de caja del restaurante.</p>
+    </div>
+
+    <div class="card-m">
+        <h3 class="mb-3">Historial de cajas</h3>
+
+        <div class="table-responsive">
+            <table class="tabla-m">
+                <thead>
+                    <tr>
+                        <th>Cajero</th>
+                        <th>Estado</th>
+                        <th>Apertura</th>
+                        <th>Inicial</th>
+                        <th>Cierre</th>
+                        <th>Pagos</th>
+                        <th>Efectivo</th>
+                        <th>Tarjeta</th>
+                        <th>Transferencia</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="c : ${cajas}">
+                        <td th:text="${c.cajeroNombre}"></td>
+                        <td th:text="${c.estado}"></td>
+
+                        <td th:text="${#temporals.format(c.fechaApertura,'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(c.montoInicial,0,'POINT',0,'COMMA')}"></td>
+
+                        <td th:text="${c.fechaCierre != null ?
+                            #temporals.format(c.fechaCierre,'dd/MM/yyyy HH:mm') : '—'}">
+                        </td>
+
+                        <td th:text="${c.cantidadPagos}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(c.totalEfectivo,0,'POINT',0,'COMMA')}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(c.totalTarjeta,0,'POINT',0,'COMMA')}"></td>
+
+                        <td th:text="${#numbers.formatDecimal(c.totalTransferencia,0,'POINT',0,'COMMA')}"></td>
+
+                        <td class="fw-bold"
+                            th:text="${#numbers.formatDecimal(c.totalVentas,0,'POINT',0,'COMMA')}">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

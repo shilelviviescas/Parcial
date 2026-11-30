@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+<style>
+    .barra { background: #e9e9e9; height: 10px; border-radius: 6px; min-width: 120px; }
+    .barra span { display: block; height: 100%; background: #000; border-radius: 6px; }
+</style>
+<header th:replace="~{fragmentos/navbar_personal :: navbar(${rolNav}, 'reportes')}"></header>
+<main class="section">
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="section-kicker"><th:block th:text="${rolNav == 'GERENTE' ? 'Rol gerente' : 'Rol administrador'}">Rol</th:block></span>
+            <h1>Reportes</h1>
+            <p>Resumen de ventas y operación de los últimos <span th:text="${dias}">7</span> días.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:class="${dias == 7} ? 'btn-m' : 'btn-m-outline'" th:href="@{${base}(dias=7)}">7 días</a>
+            <a th:class="${dias == 30} ? 'btn-m' : 'btn-m-outline'" th:href="@{${base}(dias=30)}">30 días</a>
+        </div>
+    </div>
+    <!-- RESUMEN -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card-m">
+            <span class="lbl-m">Ventas</span>
+            <h2 class="fw-bold mb-0">$ <span th:text="${#numbers.formatDecimal(ventasTotal,0,'POINT',0,'COMMA')}">0</span></h2>
+            <small class="text-secondary"><span th:text="${numPagos}">0</span> pagos</small>
+        </div></div>
+        <div class="col-md-3"><div class="card-m">
+            <span class="lbl-m">Ticket promedio</span>
+            <h2 class="fw-bold mb-0">$ <span th:text="${#numbers.formatDecimal(ticket,0,'POINT',0,'COMMA')}">0</span></h2>
+        </div></div>
+        <div class="col-md-3"><div class="card-m">
+            <span class="lbl-m">Propinas</span>
+            <h2 class="fw-bold mb-0">$ <span th:text="${#numbers.formatDecimal(propinas,0,'POINT',0,'COMMA')}">0</span></h2>
+        </div></div>
+        <div class="col-md-3"><div class="card-m">
+            <span class="lbl-m">Preparación promedio</span>
+            <h2 class="fw-bold mb-0" th:if="${minutosPreparacion != null}">
+                <span th:text="${#numbers.formatDecimal(minutosPreparacion,1,'POINT',1,'COMMA')}">0</span> min</h2>
+            <h2 class="fw-bold mb-0" th:if="${minutosPreparacion == null}">—</h2>
+        </div></div>
+    </div>
+    <div class="row g-4 mb-4">
+        <!-- VENTAS POR DÍA -->
+        <div class="col-lg-7"><div class="card-m h-100">
+            <h3 class="fw-bold mb-3">Ventas por día</h3>
+            <div class="table-responsive">
+            <table class="tabla-m">
+                <tbody>
+                <tr th:each="f : ${filasDia}">
+                    <td style="width:70px" th:text="${f.etiqueta}">01/01</td>
+                    <td><div class="barra"><span th:style="'width:' + ${f.porcentaje} + '%'"></span></div></td>
+                    <td class="text-end" th:text="'$ ' + ${#numbers.formatDecimal(f.valor,1,'POINT',0,'COMMA')}">$ 0</td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </div></div>
+        <!-- MÉTODO DE PAGO Y MÁS VENDIDOS -->
+        <div class="col-lg-5">
+            <div class="card-m mb-4">
+                <h3 class="fw-bold mb-3">Por método de pago</h3>
+                <table class="tabla-m">
+                    <tbody>
+                    <tr th:each="f : ${filasMetodo}">
+                        <td th:text="${f.etiqueta == 'EFECTIVO' ? 'Efectivo' : (f.etiqueta == 'TARJETA' ? 'Tarjeta' : (f.etiqueta == 'TRANSFERENCIA' ? 'Transferencia' : 'Otro'))}">Efectivo</td>
+                        <td><div class="barra"><span th:style="'width:' + ${f.porcentaje} + '%'"></span></div></td>
+                        <td class="text-end" th:text="'$ ' + ${#numbers.formatDecimal(f.valor,1,'POINT',0,'COMMA')}">$ 0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-m">
+                <h3 class="fw-bold mb-3">Más vendidos (unidades)</h3>
+                <table class="tabla-m" th:if="${!#lists.isEmpty(filasProductos)}">
+                    <tbody>
+                    <tr th:each="f : ${filasProductos}">
+                        <td th:text="${f.etiqueta}">Plato</td>
+                        <td><div class="barra"><span th:style="'width:' + ${f.porcentaje} + '%'"></span></div></td>
+                        <td class="text-end"><strong th:text="${#numbers.formatDecimal(f.valor,1,'POINT',0,'COMMA')}">0</strong></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="mb-0 text-secondary" th:if="${#lists.isEmpty(filasProductos)}">Todavía no hay ventas en este rango.</p>
+            </div>
+        </div>
+    </div>
+    <!-- OPERACIÓN -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-6"><div class="card-m"><span class="lbl-m">Por cobrar</span><h2 class="fw-bold mb-0" th:text="${tomados}">0</h2></div></div>
+        <div class="col-md-2 col-6"><div class="card-m"><span class="lbl-m">Pagados</span><h2 class="fw-bold mb-0" th:text="${pagados}">0</h2></div></div>
+        <div class="col-md-2 col-6"><div class="card-m"><span class="lbl-m">Cancelados</span><h2 class="fw-bold mb-0" th:text="${cancelados}">0</h2></div></div>
+        <div class="col-md-3 col-6"><div class="card-m"><span class="lbl-m">Domicilios</span><h2 class="fw-bold mb-0" th:text="${domicilios}">0</h2></div></div>
+        <div class="col-md-3 col-6"><div class="card-m"><span class="lbl-m">Domicilios entregados</span><h2 class="fw-bold mb-0" th:text="${entregados}">0</h2></div></div>
+    </div>
+    <!-- ALERTAS DE INVENTARIO -->
+    <div class="card-m mb-4">
+        <h3 class="fw-bold mb-3">Alertas de inventario</h3>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(alertas)}">
+            <table class="tabla-m">
+                <thead><tr><th>Insumo</th><th class="text-end">Stock</th><th class="text-end">Mínimo</th><th>Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${alertas}">
+                    <td th:text="${i.nombre}">Insumo</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(i.stock,1,'POINT',2,'COMMA')} + ' ' + ${i.unidad}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(i.stockMinimo,1,'POINT',2,'COMMA')}">0</td>
+                    <td>
+                        <span class="chip gris" th:if="${i.agotado}">Agotado</span>
+                        <span class="chip negro" th:if="${!i.agotado}">Stock bajo</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mb-0 text-secondary" th:if="${#lists.isEmpty(alertas)}">Todo el inventario está por encima del mínimo.</p>
+    </div>
+</div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

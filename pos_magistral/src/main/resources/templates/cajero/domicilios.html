@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos/navbar_cajero :: navbar('domicilios')}"></header>
+<main class="section">
+    <div class="container">
+        <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="section-kicker">Rol cajero</span>
+                <h1>Domicilios</h1>
+                <p>Asigna cada pedido a un domiciliario y sigue su entrega.</p>
+            </div>
+            <a class="btn-m-outline" th:href="@{/cajero/domicilios}"><i class="bi bi-arrow-clockwise"></i> Actualizar</a>
+        </div>
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${#lists.isEmpty(domiciliarios)}">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>No hay domiciliarios registrados. El administrador debe crearlos desde su panel.</span>
+        </div>
+        <div class="tabla-wrap" th:if="${!#lists.isEmpty(pedidos)}">
+            <table class="tabla-m">
+                <thead>
+                <tr>
+                    <th>Orden</th><th>Recibe</th><th>Dirección</th><th>Pago</th>
+                    <th>Cocina</th><th>Entrega</th><th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pedidos}">
+                    <td>
+                        <strong th:text="'#' + ${p.numeroOrden}">#1</strong><br>
+                        <small class="text-secondary" th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">01/01 12:00</small>
+                    </td>
+                    <td>
+                        <span th:text="${p.nombreRecibe}">Nombre</span><br>
+                        <small class="text-secondary" th:text="${p.telefono}">3001234567</small>
+                    </td>
+                    <td th:text="${p.direccion}">Dirección</td>
+                    <td>
+                        <span class="chip" th:classappend="${p.estado == 'TOMADO'} ? 'negro'"
+                              th:text="${p.estado == 'TOMADO' ? 'Por cobrar' : 'Pagado'}">Por cobrar</span>
+                    </td>
+                    <td>
+                        <span class="chip" th:classappend="${p.estadoCocina == 'LISTO'} ? 'negro'"
+                              th:text="${p.estadoCocinaTexto}">Pendiente</span>
+                    </td>
+                    <td>
+                        <span class="chip" th:classappend="${p.estadoEntregaActual == 'ENTREGADO'} ? 'negro'"
+                              th:text="${p.estadoEntregaTexto}">Sin asignar</span>
+                        <small class="d-block text-secondary" th:if="${p.domiciliarioNombre != null}"
+                               th:text="${p.domiciliarioNombre}">Nombre</small>
+                    </td>
+                    <td>
+                        <form th:if="${p.estadoEntregaActual == 'SIN_ASIGNAR' or p.estadoEntregaActual == 'ASIGNADO'}"
+                              th:action="@{/cajero/domicilios/{id}/asignar(id=${p.id})}" method="post"
+                              class="d-flex gap-2 justify-content-end">
+                            <select class="form-select" name="domiciliarioId" required style="min-width:160px">
+                                <option value="" disabled selected>Domiciliario…</option>
+                                <option th:each="d : ${domiciliarios}" th:value="${d.id}" th:text="${d.nombre}"
+                                        th:selected="${d.id == p.domiciliarioId}">Nombre</option>
+                            </select>
+                            <button class="btn-m" type="submit">
+                                <span th:text="${p.estadoEntregaActual == 'ASIGNADO' ? 'Reasignar' : 'Asignar'}">Asignar</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-m text-center" th:if="${#lists.isEmpty(pedidos)}">
+            <p class="mb-0">No hay domicilios de ayer ni de hoy.</p>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

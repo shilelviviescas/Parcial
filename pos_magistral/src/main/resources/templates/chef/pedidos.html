@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos de cocina | MAGISTRAL</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --negro: #171717;
+            --gris: #f4f4f4;
+            --gris-texto: #777;
+            --blanco: #fff;
+            --borde: #e9e9e9;
+            --acento: #b8864b;
+        }
+
+        body {
+            background: var(--gris);
+            color: var(--negro);
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: var(--negro);
+            padding: 17px 0;
+        }
+
+        .marca {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .marca span {
+            color: var(--acento);
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .encabezado h1 {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            color: var(--gris-texto);
+            margin: 0;
+        }
+
+        .tarjeta-resumen {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .tarjeta-resumen i {
+            font-size: 25px;
+            color: var(--acento);
+        }
+
+        .numero-resumen {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .texto-resumen {
+            color: var(--gris-texto);
+            font-size: 14px;
+        }
+
+        .pedido-card {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 23px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .pedido-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 15px;
+            margin-bottom: 17px;
+        }
+
+        .pedido-numero {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .dato {
+            color: var(--gris-texto);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .valor {
+            font-weight: 600;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f1e5d5;
+            color: #795126;
+        }
+
+        .etiqueta-asignado {
+            background: #e1f2e6;
+            color: #26713c;
+        }
+
+        .etiqueta-pendiente {
+            background: #fff0d5;
+            color: #946000;
+        }
+
+        .lista-items {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .lista-items li {
+            margin-bottom: 7px;
+        }
+
+        .bloque-asignacion {
+            background: #f8f8f8;
+            border: 1px solid var(--borde);
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 18px;
+        }
+
+        .btn-magistral {
+            background: var(--negro);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 17px;
+            font-weight: 600;
+        }
+
+        .btn-magistral:hover {
+            background: var(--acento);
+            color: white;
+        }
+
+        .btn-salir {
+            color: white;
+            border: 1px solid #777;
+            border-radius: 8px;
+            padding: 8px 14px;
+            text-decoration: none;
+        }
+
+        .btn-salir:hover {
+            background: white;
+            color: var(--negro);
+        }
+
+        .sin-pedidos {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 15px;
+            padding: 55px 20px;
+            text-align: center;
+            color: var(--gris-texto);
+        }
+
+        .sin-pedidos i {
+            font-size: 45px;
+            color: var(--acento);
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 576px) {
+            .encabezado h1 {
+                font-size: 24px;
+            }
+
+            .pedido-card {
+                padding: 17px;
+            }
+
+            .btn-magistral {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="marca" th:href="@{/chef/pedidos}">
+            MAGIS<span>TRAL</span>
+        </a>
+
+        <a class="btn-salir" th:href="@{/logout}">
+            <i class="bi bi-box-arrow-right"></i> Salir
+        </a>
+    </div>
+</nav>
+
+<main class="contenedor">
+
+    <div class="encabezado">
+        <div>
+            <h1><i class="bi bi-clipboard-check"></i> Gestión de cocina</h1>
+            <p class="subtitulo">
+                Revisa los pedidos y asigna cada preparación a un cocinero.
+            </p>
+        </div>
+
+        <a th:href="@{/chef/pedidos}" class="btn btn-magistral">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </a>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="tarjeta-resumen">
+                <i class="bi bi-receipt"></i>
+                <div class="numero-resumen"
+                     th:text="${#lists.size(pedidos)}">0</div>
+                <div class="texto-resumen">Pedidos visibles</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="tarjeta-resumen">
+                <i class="bi bi-person-check"></i>
+                <div class="numero-resumen"
+                     th:text="${#lists.size(cocineros)}">0</div>
+                <div class="texto-resumen">Cocineros activos</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="tarjeta-resumen">
+                <i class="bi bi-clock-history"></i>
+                <div class="numero-resumen"
+                     th:text="${#lists.size(pedidos.?[asignadoCocineroId == null])}">0</div>
+                <div class="texto-resumen">Pendientes de asignación</div>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="fw-bold mb-3">Pedidos recibidos</h4>
+
+    <!-- Lista de pedidos -->
+    <div th:if="${#lists.isEmpty(pedidos)}" class="sin-pedidos">
+        <i class="bi bi-clipboard-x"></i>
+        <h5 class="mt-3 fw-bold">No hay pedidos registrados</h5>
+        <p class="mb-0">Cuando el mesero o un cliente registre un pedido, aparecerá aquí.</p>
+    </div>
+
+    <div th:each="p : ${pedidos}" class="pedido-card">
+
+        <div class="pedido-top">
+            <div>
+                <div class="pedido-numero">
+                    Pedido #<span th:text="${p.numeroOrden}"></span>
+                </div>
+
+                <div class="dato">
+                    <i class="bi bi-calendar3"></i>
+                    <span th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+            </div>
+
+            <div>
+                <span class="etiqueta"
+                      th:text="${p.tipo == 'DOMICILIO' ? 'DOMICILIO' : 'MESA'}">
+                </span>
+
+                <span th:if="${p.asignadoCocineroId == null}"
+                      class="etiqueta etiqueta-pendiente">
+                    PENDIENTE DE ASIGNACIÓN
+                </span>
+
+                <span th:unless="${p.asignadoCocineroId == null}"
+                      class="etiqueta etiqueta-asignado">
+                    ASIGNADO
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="dato">Cliente</div>
+                <div class="valor" th:text="${p.nombreCliente}"></div>
+            </div>
+
+            <div class="col-md-4" th:if="${!p.domicilio}">
+                <div class="dato">Mesa</div>
+                <div class="valor">
+                    Mesa <span th:text="${p.numeroMesa}"></span>
+                </div>
+            </div>
+
+            <div class="col-md-4" th:if="${p.domicilio}">
+                <div class="dato">Dirección de entrega</div>
+                <div class="valor" th:text="${p.direccion}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato">Estado de preparación</div>
+                <div class="valor" th:text="${p.estadoPreparacion}"></div>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="fw-bold mb-2">
+            <i class="bi bi-egg-fried"></i> Productos solicitados
+        </div>
+
+        <ul class="lista-items">
+            <li th:each="item : ${p.items}">
+                <span th:text="${item.cantidad}"></span>
+                x
+                <span th:text="${item.nombre}"></span>
+            </li>
+        </ul>
+
+        <div class="mt-3">
+            <span class="dato">Total del pedido: </span>
+            <strong th:text="${'$' + #numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}"></strong>
+        </div>
+
+        <!-- Cocinero asignado -->
+        <div th:if="${p.asignadoCocineroId != null}"
+             class="alert alert-success mt-3 mb-0">
+            <i class="bi bi-person-check-fill"></i>
+            Asignado a:
+            <strong th:text="${p.asignadoCocineroNombre}"></strong>
+        </div>
+
+        <!-- Formulario para asignar o cambiar cocinero -->
+        <div class="bloque-asignacion">
+
+            <form th:action="@{/chef/pedidos/{id}/asignar(id=${p.id})}"
+                  method="post">
+
+                <label class="form-label fw-bold">
+                    <i class="bi bi-person-gear"></i>
+                    Asignar cocinero
+                </label>
+
+                <div th:if="${#lists.isEmpty(cocineros)}"
+                     class="alert alert-warning mb-0">
+                    No hay cocineros activos disponibles.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(cocineros)}"
+                     class="row g-2">
+
+                    <div class="col-md-8">
+                        <select name="cocineroId"
+                                class="form-select"
+                                required>
+
+                            <option value="">Selecciona un cocinero</option>
+
+                            <option th:each="c : ${cocineros}"
+                                    th:value="${c.id}"
+                                    th:text="${c.nombre}"
+                                    th:selected="${p.asignadoCocineroId != null and p.asignadoCocineroId == c.id}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-magistral w-100">
+                            <i class="bi bi-person-check"></i>
+                            Asignar pedido
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    MAGISTRAL · Sistema de gestión de restaurante
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

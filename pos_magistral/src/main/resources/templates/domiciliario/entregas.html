@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos/navbar_personal :: navbar('DOMICILIARIO', 'entregas')}"></header>
+<main class="section">
+    <div class="container">
+        <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="section-kicker">Rol domiciliario</span>
+                <h1>Mis entregas</h1>
+                <p>Los pedidos que te asignó el cajero.</p>
+            </div>
+            <a class="btn-m-outline" th:href="@{/domiciliario/entregas}"><i class="bi bi-arrow-clockwise"></i> Actualizar</a>
+        </div>
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6" th:each="p : ${activos}">
+                <div class="card-m h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong th:text="'#' + ${p.numeroOrden}">#1</strong>
+                            <span class="chip negro ms-1" th:text="${p.estadoEntregaTexto}">Asignado</span>
+                        </div>
+                        <small class="text-secondary" th:text="${#temporals.format(p.fecha, 'HH:mm')}">12:00</small>
+                    </div>
+                    <p class="mb-1"><i class="bi bi-person me-1"></i><span th:text="${p.nombreRecibe}">Nombre</span></p>
+                    <p class="mb-1"><i class="bi bi-telephone me-1"></i>
+                        <a th:href="'tel:' + ${p.telefono}" th:text="${p.telefono}">3001234567</a></p>
+                    <p class="mb-2"><i class="bi bi-geo-alt me-1"></i><span th:text="${p.direccion}">Dirección</span></p>
+                    <ul class="mb-2">
+                        <li th:each="item : ${p.items}">
+                            <span th:text="${item.cantidad} + ' × ' + ${item.nombre}">2 × Plato</span>
+                        </li>
+                    </ul>
+                    <p class="mb-3">
+                        <strong th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                        <span class="chip ms-1"
+                              th:text="${p.metodoPagoElegido == 'TARJETA' ? 'Tarjeta' : (p.metodoPagoElegido == 'TRANSFERENCIA' ? 'Transferencia' : 'Efectivo')}">Efectivo</span>
+                        <span class="chip ms-1" th:text="${p.estado == 'TOMADO' ? 'Por cobrar' : 'Pagado'}">Por cobrar</span>
+                    </p>
+                    <form th:if="${p.estadoEntrega == 'ASIGNADO'}"
+                          th:action="@{/domiciliario/pedidos/{id}/en-camino(id=${p.id})}" method="post">
+                        <button type="submit" class="btn-m btn-block" th:disabled="${p.estadoCocina != 'LISTO'}">
+                            <i class="bi bi-bicycle"></i> Salir a entregar
+                        </button>
+                        <small class="text-secondary d-block mt-2" th:if="${p.estadoCocina != 'LISTO'}">
+                            Esperando a que cocina termine la orden.
+                        </small>
+                    </form>
+                    <form th:if="${p.estadoEntrega == 'EN_CAMINO'}"
+                          th:action="@{/domiciliario/pedidos/{id}/entregado(id=${p.id})}" method="post">
+                        <button type="submit" class="btn-m btn-block">
+                            <i class="bi bi-check2-circle"></i> Marcar entregado
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card-m text-center" th:if="${#lists.isEmpty(activos)}">
+            <h3 class="fw-bold">No tienes entregas pendientes</h3>
+            <p class="mb-0">Cuando el cajero te asigne un pedido aparecerá aquí.</p>
+        </div>
+        <div class="mt-5" th:if="${!#lists.isEmpty(entregados)}">
+            <h3 class="fw-bold mb-3">Entregados hoy
+                <span class="chip negro ms-2" th:text="${#lists.size(entregados)}">0</span></h3>
+            <div class="tabla-wrap">
+                <table class="tabla-m">
+                    <thead><tr><th>Orden</th><th>Recibe</th><th>Dirección</th><th>Total</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${entregados}">
+                        <td><strong th:text="'#' + ${p.numeroOrden}">#1</strong></td>
+                        <td th:text="${p.nombreRecibe}">Nombre</td>
+                        <td th:text="${p.direccion}">Dirección</td>
+                        <td th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

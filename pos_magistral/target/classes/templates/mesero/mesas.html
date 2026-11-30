@@ -1,30 +1,616 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
 
 <body>
 
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f5f5f5;
+        color: #080808;
+        font-family: 'DM Sans', Arial, sans-serif;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    /* ENCABEZADO */
+
+    .mesas-hero {
+        background: #050505;
+        color: white;
+        padding: 65px 0 55px;
+        border-bottom: 1px solid #292929;
+    }
+
+    .contenedor-mesas {
+        width: min(1240px, calc(100% - 48px));
+        margin: auto;
+    }
+
+    .hero-etiqueta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #aaa;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .hero-etiqueta i {
+        font-size: 18px;
+    }
+
+    .mesas-hero h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(42px, 6vw, 76px);
+        font-weight: 900;
+        letter-spacing: -2px;
+        line-height: 1;
+        margin: 0 0 20px;
+    }
+
+    .mesas-hero h1 span {
+        color: #929292;
+    }
+
+    .mesas-hero p {
+        color: #c2c2c2;
+        max-width: 620px;
+        font-size: 15px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .hero-derecha {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 150px;
+        height: 150px;
+        border: 1px solid #444;
+        border-radius: 50%;
+        margin-left: auto;
+    }
+
+    .hero-derecha i {
+        font-size: 65px;
+        color: #eee;
+    }
+
+    /* CONTENIDO */
+
+    .mesas-contenido {
+        padding: 55px 0 80px;
+    }
+
+    .alerta-mesas {
+        padding: 15px 18px;
+        border-radius: 5px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .alerta-mesas.exito {
+        background: #e8f5ec;
+        color: #176536;
+        border: 1px solid #b9dfc5;
+    }
+
+    .alerta-mesas.error {
+        background: #fff0f0;
+        color: #a32323;
+        border: 1px solid #edc1c1;
+    }
+
+    /* ESTADÍSTICAS */
+
+    .estadisticas {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 55px;
+    }
+
+    .estadistica {
+        background: white;
+        border: 1px solid #e5e5e5;
+        padding: 25px;
+        min-height: 135px;
+        transition: .25s;
+    }
+
+    .estadistica:hover {
+        transform: translateY(-4px);
+        border-color: #999;
+        box-shadow: 0 10px 25px #0000000d;
+    }
+
+    .estadistica-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .estadistica-top span {
+        color: #777;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .estadistica-top i {
+        font-size: 20px;
+        color: #777;
+    }
+
+    .estadistica strong {
+        display: block;
+        font-family: 'Outfit', sans-serif;
+        font-size: 38px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    /* CABECERA DE SECCIÓN */
+
+    .seccion-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .seccion-etiqueta {
+        color: #777;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .seccion-cabecera h2 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(30px, 4vw, 45px);
+        font-weight: 900;
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+    .seccion-cabecera p {
+        color: #777;
+        font-size: 14px;
+        margin: 8px 0 0;
+    }
+
+    .leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .leyenda-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .punto {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .punto.libre {
+        background: #222;
+    }
+
+    .punto.ocupada {
+        background: #888;
+    }
+
+    .punto.reservada {
+        background: white;
+        border: 1px solid #333;
+    }
+
+    /* TARJETAS DE MESAS */
+
+    .mesa-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .mesa-card {
+        background: white;
+        border: 1px solid #dedede;
+        padding: 25px;
+        min-width: 0;
+        transition: .25s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mesa-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px #00000012;
+        border-color: #999;
+    }
+
+    .mesa-card.ocupada {
+        border-top: 4px solid #555;
+    }
+
+    .mesa-card.reservada {
+        border: 2px dashed #777;
+    }
+
+    .mesa-label {
+        color: #888;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .mesa-tag {
+        padding: 7px 11px;
+        background: #eee;
+        color: #333;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .ocupada .mesa-tag {
+        background: #222;
+        color: white;
+    }
+
+    .reservada .mesa-tag {
+        background: white;
+        border: 1px solid #aaa;
+        color: #333;
+    }
+
+    .mesa-num {
+        font-family: 'Outfit', sans-serif;
+        font-size: 65px;
+        font-weight: 900;
+        line-height: 1.1;
+        margin: 17px 0 5px;
+    }
+
+    .mesa-puestos {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .mesa-info {
+        min-height: 65px;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+        padding: 14px 0;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .mesa-info strong {
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .mesa-info small {
+        color: #777;
+        font-size: 12px;
+    }
+
+    .mesa-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .btn-mesa {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 44px;
+        padding: 11px 14px;
+        border: 1px solid #050505;
+        background: #050505;
+        color: white;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-align: center;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .btn-mesa:hover {
+        background: #333;
+        color: white;
+        border-color: #333;
+    }
+
+    .btn-mesa-secundario {
+        background: white;
+        color: #111;
+        border: 1px solid #ccc;
+    }
+
+    .btn-mesa-secundario:hover {
+        background: #eee;
+        color: #111;
+        border-color: #999;
+    }
+
+    .sin-mesas {
+        background: white;
+        border: 1px solid #ddd;
+        padding: 55px 25px;
+        text-align: center;
+    }
+
+    .sin-mesas i {
+        font-size: 45px;
+        color: #999;
+        display: block;
+        margin-bottom: 18px;
+    }
+
+    .sin-mesas h3 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .sin-mesas p {
+        color: #777;
+        font-size: 14px;
+    }
+
+    /* PIE */
+
+    .pie-mesas {
+        background: #050505;
+        color: #aaa;
+        padding: 25px 0;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .pie-mesas strong {
+        color: white;
+        letter-spacing: 2px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+        .estadisticas {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .mesa-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hero-derecha {
+            width: 110px;
+            height: 110px;
+        }
+
+        .hero-derecha i {
+            font-size: 45px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .contenedor-mesas {
+            width: min(100% - 30px, 1240px);
+        }
+
+        .mesas-hero {
+            padding: 45px 0;
+        }
+
+        .hero-derecha {
+            display: none;
+        }
+
+        .estadisticas {
+            gap: 10px;
+        }
+
+        .estadistica {
+            padding: 17px;
+            min-height: 115px;
+        }
+
+        .estadistica strong {
+            font-size: 32px;
+        }
+
+        .mesa-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .seccion-cabecera {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+	/* CORRECCIÓN DE CONFLICTOS CON LOS ESTILOS GENERALES */
+
+	.mesas-hero h1 {
+	    display: block !important;
+	    position: relative !important;
+	    color: #ffffff !important;
+	    font-family: 'Outfit', sans-serif !important;
+	    font-size: clamp(42px, 6vw, 76px) !important;
+	    font-weight: 900 !important;
+	    line-height: 1.05 !important;
+	    letter-spacing: -2px !important;
+	    text-shadow: none !important;
+	    -webkit-text-stroke: 0 transparent !important;
+	    filter: none !important;
+	    transform: none !important;
+	    animation: none !important;
+	    mix-blend-mode: normal !important;
+	    margin: 0 0 20px !important;
+	}
+
+	.mesas-hero h1::before,
+	.mesas-hero h1::after,
+	.mesas-hero h1 span::before,
+	.mesas-hero h1 span::after {
+	    content: none !important;
+	    display: none !important;
+	}
+
+	.mesas-hero h1 span {
+	    display: inline !important;
+	    color: #929292 !important;
+	    text-shadow: none !important;
+	    filter: none !important;
+	}
+
+	.mesas-hero .hero-etiqueta {
+	    position: relative;
+	    z-index: 2;
+	}
+
+	header.sticky-top {
+	    position: relative;
+	    z-index: 100;
+	}
+
+	header.sticky-top .navbar {
+	    background: #050505 !important;
+	}
+
+	header.sticky-top .navbar .nav-link {
+	    color: #ffffff !important;
+	}
+
+	header.sticky-top .navbar .nav-link.active {
+	    color: #ffffff !important;
+	}
+
+	header.sticky-top .navbar-brand {
+	    color: #ffffff !important;
+	}
+
+	/* REDUCIR EL LOGO Y LA ALTURA DE LA NAVEGACIÓN */
+
+	header .navbar {
+	    min-height: 95px !important;
+	    height: 95px !important;
+	    padding: 8px 5% !important;
+	    display: flex;
+	    align-items: center;
+	}
+
+	header .navbar-brand {
+	    display: flex !important;
+	    align-items: center !important;
+	    max-width: 300px !important;
+	    height: 75px !important;
+	    overflow: hidden;
+	}
+
+	header .navbar-brand img {
+	    width: auto !important;
+	    height: 68px !important;
+	    max-width: 280px !important;
+	    object-fit: contain !important;
+	    object-position: left center;
+	}
+
+	header .navbar img {
+	    max-height: 68px !important;
+	    width: auto !important;
+	    object-fit: contain !important;
+	}
+
+	header .navbar .navbar-nav {
+	    align-items: center !important;
+	}
+
+	@media (max-width: 768px) {
+	    header .navbar {
+	        min-height: 75px !important;
+	        height: auto !important;
+	    }
+
+	    header .navbar-brand img {
+	        height: 52px !important;
+	        max-width: 210px !important;
+	    }
+	}
+
+</style>
+
+<!-- NAVEGACIÓN -->
 <header th:replace="~{fragmentos/navbar_mesero :: navbar('mesas')}"></header>
 
 <main class="section">
     <div class="container">
-
         <div class="page-head">
             <span class="section-kicker">Rol mesero</span>
             <h1>Mesas del restaurante</h1>
             <p>Elige una mesa libre para empezar a tomar el pedido.</p>
         </div>
-
         <div class="alert-m" role="status" th:if="${mensaje != null}">
             <i class="bi bi-info-circle-fill"></i>
             <span th:text="${mensaje}">Mensaje</span>
         </div>
-
         <div class="alert-m" role="alert" th:if="${error != null}">
             <i class="bi bi-exclamation-circle-fill"></i>
             <span th:text="${error}">Error</span>
         </div>
-
+        <!-- Órdenes que cocina ya dejó listas -->
+        <div class="alert-m" role="status" th:each="lp : ${listos}">
+            <i class="bi bi-bell-fill"></i>
+            <span>La orden <strong th:text="'#' + ${lp.numeroOrden}">#1</strong>
+                de la mesa <strong th:text="${lp.numeroMesa}">1</strong> está lista para servir.</span>
+            <form th:action="@{/mesero/pedidos/{id}/servido(id=${lp.id})}" method="post" class="ms-auto">
+                <button type="submit" class="btn-m-outline">Ya la serví</button>
+            </form>
+        </div>
         <div class="stat-row">
             <div class="stat">
                 <strong th:text="${libres}">0</strong>
@@ -39,26 +625,20 @@
                 <span>Total</span>
             </div>
         </div>
-
         <div class="mesa-grid" th:if="${!#lists.isEmpty(mesas)}">
-
             <article class="mesa-card"
                      th:each="mesa : ${mesas}"
                      th:classappend="${mesa.estado == 'OCUPADA'} ? 'ocupada'">
-
                 <div class="d-flex justify-content-between align-items-start">
                     <span class="mesa-label">Mesa</span>
                     <span class="mesa-tag"
                           th:text="${mesa.estado == 'OCUPADA' ? 'Ocupada' : 'Libre'}">Libre</span>
                 </div>
-
                 <div class="mesa-num" th:text="${mesa.numero}">1</div>
-
                 <div class="mesa-puestos">
                     <i class="bi bi-people-fill me-1"></i>
                     <span th:text="${mesa.capacidad} + ' puestos'">4 puestos</span>
                 </div>
-
                 <div class="mesa-info" th:with="p=${pedidosPorMesa[mesa.id]}">
                     <th:block th:if="${p != null}">
                         <strong th:text="${p.nombreCliente}">Cliente</strong>
@@ -66,9 +646,7 @@
                     </th:block>
                     <small th:if="${p == null and mesa.estado == 'OCUPADA'}">Tomando pedido…</small>
                 </div>
-
                 <div class="mesa-actions">
-
                     <!-- Mesa libre -->
                     <form th:if="${mesa.estado != 'OCUPADA'}"
                           th:action="@{/mesero/mesas/{id}/ocupar(id=${mesa.id})}"
@@ -77,42 +655,34 @@
                             <i class="bi bi-journal-plus"></i> Tomar pedido
                         </button>
                     </form>
-
                     <!-- Mesa ocupada con pedido -->
                     <a th:if="${mesa.estado == 'OCUPADA' and mesa.pedidoActualId != null}"
                        class="btn-m btn-block"
                        th:href="@{/mesero/pedidos/{id}(id=${mesa.pedidoActualId})}">
                         <i class="bi bi-receipt"></i> Ver pedido
                     </a>
-
                     <!-- Mesa ocupada sin pedido todavía -->
                     <th:block th:if="${mesa.estado == 'OCUPADA' and mesa.pedidoActualId == null}">
                         <a class="btn-m btn-block"
                            th:href="@{/mesero/pedidos/nuevo/{id}(id=${mesa.id})}">
                             <i class="bi bi-journal-plus"></i> Continuar pedido
                         </a>
-
                         <form th:action="@{/mesero/mesas/{id}/liberar(id=${mesa.id})}" method="post">
                             <button type="submit" class="btn-m-outline btn-block">
                                 <i class="bi bi-x-lg"></i> Liberar mesa
                             </button>
                         </form>
                     </th:block>
-
                 </div>
             </article>
-
         </div>
-
         <div class="card-m text-center" th:if="${#lists.isEmpty(mesas)}">
             <h3 class="fw-bold">No hay mesas registradas</h3>
             <p class="mb-0">Reinicia el proyecto para que se creen las mesas iniciales.</p>
         </div>
-
     </div>
 </main>
-
 <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
-
+<script>setTimeout(function () { location.reload(); }, 30000);</script>
 </body>
-</html> 	
+</html>

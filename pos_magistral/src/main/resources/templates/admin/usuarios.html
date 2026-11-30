@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+
+<div th:replace="~{fragmentos/sidebar :: sidebar}"></div>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <h1>Usuarios</h1>
+        <p>Administración de empleados y usuarios del sistema.</p>
+    </div>
+
+    <div class="alert-m" th:if="${mensaje != null}" th:text="${mensaje}"></div>
+    <div class="alert-m" th:if="${error != null}" th:text="${error}"></div>
+
+    <div class="card-m mb-4">
+        <h3>Crear usuario</h3>
+
+        <form th:action="@{/admin/usuarios/crear}" method="post" class="row g-3">
+
+            <div class="col-md-3">
+                <label class="lbl-m">Nombre</label>
+                <input class="form-control" name="nombre" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="lbl-m">Correo</label>
+                <input class="form-control" type="email" name="correo" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="lbl-m">Clave</label>
+                <input class="form-control" type="password" name="clave" placeholder="Mínimo 6" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="lbl-m">Rol</label>
+                <select class="form-select" name="rol">
+                    <option th:each="r : ${roles}" th:value="${r.key}"
+                            th:text="${r.value}" th:selected="${r.key == 'MESERO'}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn-m w-100" type="submit">Crear usuario</button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="card-m mb-4" th:if="${editar != null}">
+        <h3>Editar datos de facturación</h3>
+
+        <form th:action="@{/admin/usuarios/{id}/actualizar(id=${editar.id})}"
+              method="post" class="row g-3">
+
+            <div class="col-md-3">
+                <label class="lbl-m">Nombre / razón social</label>
+                <input class="form-control" name="nombre" th:value="${editar.nombre}" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="lbl-m">Documento / NIT</label>
+                <input class="form-control" name="documento" th:value="${editar.documento}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="lbl-m">Teléfono</label>
+                <input class="form-control" name="telefono" th:value="${editar.telefono}">
+            </div>
+
+            <div class="col-md-4">
+                <label class="lbl-m">Dirección</label>
+                <input class="form-control" name="direccion" th:value="${editar.direccion}">
+            </div>
+
+            <div class="col-12">
+                <button class="btn-m">Guardar</button>
+                <a th:href="@{/admin/usuarios}" class="btn-m-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card-m">
+        <h3 class="mb-3">Usuarios registrados</h3>
+
+        <div class="table-responsive">
+            <table class="tabla-m">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Documento</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="u : ${usuarios}" th:classappend="${!u.activo} ? 'text-secondary'">
+                        <td th:text="${u.nombre}"></td>
+                        <td th:text="${u.correo}"></td>
+
+                        <td>
+                            <form th:action="@{/admin/usuarios/{id}/rol(id=${u.id})}"
+                                  method="post" class="d-flex gap-1">
+
+                                <select class="form-select form-select-sm" name="rol"
+                                        th:disabled="${u.id == miId}">
+                                    <option th:each="r : ${roles}" th:value="${r.key}"
+                                            th:text="${r.value}" th:selected="${r.key == u.rol}">
+                                    </option>
+                                </select>
+
+                                <button class="btn-m-outline" type="submit"
+                                        th:disabled="${u.id == miId}">Guardar</button>
+                            </form>
+                        </td>
+
+                        <td th:text="${u.activo ? 'Activo' : 'Desactivado'}"></td>
+                        <td th:text="${u.documento}"></td>
+                        <td th:text="${u.telefono}"></td>
+                        <td th:text="${u.direccion}"></td>
+
+                        <td class="text-nowrap">
+                            <a class="btn-m-outline"
+                               th:href="@{/admin/usuarios(editar=${u.id})}">Editar</a>
+
+                            <form th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}"
+                                  method="post" class="d-inline">
+                                <button class="btn-m-outline" type="submit"
+                                        th:disabled="${u.id == miId}"
+                                        th:text="${u.activo ? 'Desactivar' : 'Activar'}">
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

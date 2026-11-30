@@ -3,11 +3,16 @@ package com.pos_magistral.app.entidades;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.List;
+
 @Document(collection = "mesas")
 public class mesa {
 
     public static final String LIBRE = "LIBRE";
     public static final String OCUPADA = "OCUPADA";
+    public static final String RESERVADA = "RESERVADA";
+
+    public static final List<String> ESTADOS = List.of(LIBRE, RESERVADA, OCUPADA);
 
     @Id
     private String id;

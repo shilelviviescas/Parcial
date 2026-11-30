@@ -4,7 +4,364 @@
 
 <body>
 
-<header th:replace="~{fragmentos/navbar_mesero :: navbar('pedidos')}"></header>
+	<body>
+
+	<style>
+	/* =====================================
+	   NAVEGACIÓN MAGISTRAL
+	===================================== */
+
+	header.sticky-top {
+	    position: relative;
+	    z-index: 100;
+	}
+
+	header.sticky-top .navbar {
+	    background: #050505 !important;
+	    min-height: 95px;
+	    padding: 10px 0 !important;
+	}
+
+	header.sticky-top .logo-magistral {
+	    width: 280px !important;
+	    max-width: 100%;
+	    height: 68px !important;
+	    object-fit: contain;
+	    object-position: left center;
+	}
+
+	header.sticky-top .nav-link {
+	    color: white !important;
+	    font-weight: 700;
+	}
+
+	header.sticky-top .navbar-toggler {
+	    border-color: white;
+	}
+
+	@media(max-width: 768px) {
+	    header.sticky-top .logo-magistral {
+	        width: 205px !important;
+	        height: 52px !important;
+	    }
+	}
+
+	/* =====================================
+	   FONDO Y CONTENEDOR
+	===================================== */
+
+	body {
+	    background: #f5f5f5 !important;
+	    color: #080808;
+	}
+
+	.section {
+	    padding: 55px 0 75px !important;
+	}
+
+	.section > .container {
+	    max-width: 1240px;
+	}
+
+	/* =====================================
+	   ENCABEZADO
+	===================================== */
+
+	.page-head {
+	    padding: 25px 0 35px;
+	    margin-bottom: 25px !important;
+	    border-bottom: 1px solid #d8d8d8;
+	}
+
+	.page-head .section-kicker {
+	    color: #777;
+	    font-size: 11px;
+	    letter-spacing: 3px;
+	    font-weight: 900;
+	}
+
+	.page-head h1 {
+	    font-family: 'Outfit', sans-serif;
+	    font-size: clamp(38px, 5vw, 60px) !important;
+	    font-weight: 900 !important;
+	    letter-spacing: -2px !important;
+	    margin: 12px 0 !important;
+	    color: #050505 !important;
+	}
+
+	.page-head p {
+	    color: #666;
+	    font-size: 15px;
+	}
+
+	/* =====================================
+	   MENÚ DE CATEGORÍAS
+	===================================== */
+
+	.cat-nav {
+	    position: sticky;
+	    top: 10px;
+	    z-index: 20;
+	    display: flex;
+	    flex-wrap: wrap;
+	    gap: 10px;
+	    padding: 15px;
+	    margin-bottom: 25px;
+	    background: white !important;
+	    border: 1px solid #e1e1e1;
+	}
+
+	.cat-pill {
+	    display: inline-flex;
+	    align-items: center;
+	    padding: 10px 17px !important;
+	    background: white !important;
+	    color: #111 !important;
+	    border: 1px solid #222 !important;
+	    font-size: 12px;
+	    font-weight: 800;
+	    text-decoration: none !important;
+	    transition: .2s;
+	}
+
+	.cat-pill:hover {
+	    background: #050505 !important;
+	    color: white !important;
+	}
+
+	/* =====================================
+	   SECCIONES DEL MENÚ
+	===================================== */
+
+	.menu-block {
+	    background: white !important;
+	    border: 1px solid #dedede;
+	    margin-bottom: 25px !important;
+	    scroll-margin-top: 110px;
+	}
+
+	.menu-block-top {
+	    background: #050505 !important;
+	    color: white !important;
+	    padding: 20px 23px !important;
+	}
+
+	.menu-block-top h3 {
+	    color: white !important;
+	    font-size: 21px !important;
+	    font-weight: 900 !important;
+	    margin: 0;
+	}
+
+	.menu-block-top .menu-tag {
+	    background: white !important;
+	    color: #050505 !important;
+	    padding: 7px 11px;
+	    font-size: 11px;
+	    font-weight: 800;
+	}
+
+	/* =====================================
+	   PRODUCTOS
+	===================================== */
+
+	.plato {
+	    padding: 23px !important;
+	    border-bottom: 1px solid #e8e8e8 !important;
+	    background: white;
+	    transition: .2s;
+	}
+
+	.plato:hover {
+	    background: #fafafa;
+	}
+
+	.plato h4 {
+	    color: #080808;
+	    font-size: 19px !important;
+	    font-weight: 900 !important;
+	    margin-bottom: 8px !important;
+	}
+
+	.plato p {
+	    color: #777 !important;
+	    font-size: 13px !important;
+	    line-height: 1.6;
+	}
+
+	.plato-precio {
+	    color: #050505;
+	    font-size: 18px !important;
+	    font-weight: 900 !important;
+	}
+
+	.plato-controles {
+	    min-width: 145px;
+	}
+
+	/* =====================================
+	   BOTONES DE CANTIDAD
+	===================================== */
+
+	.qty {
+	    border: 1px solid #050505 !important;
+	    overflow: hidden;
+	}
+
+	.qty button {
+	    width: 38px !important;
+	    height: 38px !important;
+	    background: #050505 !important;
+	    color: white !important;
+	    border: none !important;
+	    font-size: 19px;
+	    cursor: pointer;
+	}
+
+	.qty button:hover {
+	    background: #444 !important;
+	}
+
+	.qty input {
+	    width: 48px !important;
+	    background: white !important;
+	    color: #050505 !important;
+	    border: none !important;
+	    font-weight: 900;
+	}
+
+	/* =====================================
+	   RESUMEN DEL PEDIDO
+	===================================== */
+
+	.resumen {
+	    position: sticky;
+	    top: 25px;
+	    padding: 25px !important;
+	    background: white !important;
+	    border: 1px solid #d8d8d8 !important;
+	    border-top: 5px solid #050505 !important;
+	    box-shadow: 0 8px 25px #0000000a;
+	}
+
+	.resumen h3 {
+	    font-family: 'Outfit', sans-serif;
+	    font-size: 29px !important;
+	    font-weight: 900 !important;
+	    margin-bottom: 5px !important;
+	}
+
+	.resumen .section-kicker {
+	    display: block;
+	    color: #777;
+	    font-size: 10px;
+	    letter-spacing: 2px;
+	    font-weight: 900;
+	    margin-bottom: 25px;
+	}
+
+	.resumen label.lbl {
+	    color: #555;
+	    font-size: 11px !important;
+	    font-weight: 900;
+	    letter-spacing: 1px;
+	    margin: 20px 0 9px !important;
+	}
+
+	.resumen .form-control {
+	    min-height: 48px;
+	    border: 1px solid #ccc !important;
+	    border-radius: 0 !important;
+	    box-shadow: none;
+	}
+
+	.resumen .form-control:focus {
+	    border-color: #050505 !important;
+	    box-shadow: 0 0 0 2px #00000015 !important;
+	}
+
+	.resumen-lista {
+	    min-height: 85px;
+	    margin-top: 20px !important;
+	    padding-top: 15px !important;
+	    border-top: 1px solid #ddd !important;
+	}
+
+	.resumen-item {
+	    display: flex;
+	    justify-content: space-between;
+	    gap: 10px;
+	    padding: 9px 0 !important;
+	    border-bottom: 1px solid #eee;
+	    font-size: 12px !important;
+	}
+
+	.resumen-total {
+	    padding: 17px 0 !important;
+	    border-top: 2px solid #050505 !important;
+	    font-family: 'Outfit', sans-serif;
+	    font-size: 23px !important;
+	    font-weight: 900 !important;
+	}
+
+	.resumen-acciones {
+	    display: flex;
+	    flex-direction: column;
+	    gap: 10px;
+	}
+
+	.resumen-acciones .btn-m,
+	.resumen-acciones .btn-m-outline {
+	    min-height: 47px;
+	    border-radius: 0 !important;
+	    font-size: 12px;
+	    font-weight: 800;
+	}
+
+	/* =====================================
+	   MENSAJES Y RESPONSIVE
+	===================================== */
+
+	.alert-m {
+	    background: white;
+	    border: 1px solid #ddd;
+	    border-left: 4px solid #050505;
+	    padding: 15px;
+	    margin-bottom: 20px;
+	}
+
+	@media(max-width: 991px) {
+	    .resumen {
+	        position: static;
+	        margin-top: 15px;
+	    }
+	}
+
+	@media(max-width: 575px) {
+	    .section {
+	        padding: 30px 0 45px !important;
+	    }
+
+	    .plato {
+	        flex-direction: column;
+	        align-items: flex-start;
+	    }
+
+	    .plato-controles {
+	        width: 100%;
+	        flex-direction: row;
+	        align-items: center;
+	        justify-content: space-between;
+	    }
+
+	    .cat-nav {
+	        position: relative;
+	        top: 0;
+	    }
+	}
+	</style>
+
+	<header th:replace="~{fragmentos/navbar_mesero :: navbar('mesas')}"></header>
 
 <main class="section">
     <div class="container">

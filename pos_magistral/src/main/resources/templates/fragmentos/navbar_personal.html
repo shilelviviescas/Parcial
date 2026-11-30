@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar(rol, activo)" class="sticky-top">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación del personal">
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/login}">
+                <img th:src="@{/img/logo.png}" src="/img/logo.png"
+                     alt="Logo MAGISTRAL" class="logo-magistral">
+            </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menuPersonal"
+                    aria-controls="menuPersonal" aria-expanded="false"
+                    aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPersonal">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item" th:if="${rol == 'COCINERO'}">
+                        <a class="nav-link" th:classappend="${activo == 'tablero'} ? 'active'"
+                           th:href="@{/cocina/tablero}">
+                            <i class="bi bi-fire me-1"></i> Tablero
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${rol == 'BODEGA'}">
+                        <a class="nav-link" th:classappend="${activo == 'inventario'} ? 'active'"
+                           th:href="@{/bodega/inventario}">
+                            <i class="bi bi-box-seam me-1"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${rol == 'BODEGA'}">
+                        <a class="nav-link" th:classappend="${activo == 'productos'} ? 'active'"
+                           th:href="@{/bodega/productos}">
+                            <i class="bi bi-toggles me-1"></i> Disponibilidad
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${rol == 'DOMICILIARIO'}">
+                        <a class="nav-link" th:classappend="${activo == 'entregas'} ? 'active'"
+                           th:href="@{/domiciliario/entregas}">
+                            <i class="bi bi-bicycle me-1"></i> Mis entregas
+                        </a>
+                    </li>
+                <li class="nav-item" th:if="${rol == 'CHEF'}">
+                    <a class="nav-link" th:classappend="${activo == 'comandas'} ? 'active'" th:href="@{/chef/comandas}">
+                        <i class="bi bi-clipboard2-pulse me-1"></i> Comandas
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${rol == 'ANFITRION'}">
+                    <a class="nav-link" th:classappend="${activo == 'mesas'} ? 'active'" th:href="@{/anfitrion/mesas}">
+                        <i class="bi bi-grid-3x3-gap-fill me-1"></i> Mesas y reservas
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${rol == 'GERENTE'}">
+                    <a class="nav-link" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/gerente/reportes}">
+                        <i class="bi bi-graph-up me-1"></i> Reportes
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${rol == 'ADMIN'}">
+                    <a class="nav-link" th:classappend="${activo == 'panel'} ? 'active'" th:href="@{/admin/panel}">
+                        <i class="bi bi-speedometer2 me-1"></i> Panel
+                    </a>
+                </li>
+                <li class="nav-item" th:if="${rol == 'ADMIN'}">
+                    <a class="nav-link" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/admin/reportes}">
+                        <i class="bi bi-graph-up me-1"></i> Reportes
+                    </a>
+                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/logout}">
+                            <i class="bi bi-box-arrow-right me-1"></i> Salir
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

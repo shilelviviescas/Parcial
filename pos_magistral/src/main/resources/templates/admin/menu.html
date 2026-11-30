@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+
+<div th:replace="~{fragmentos/sidebar :: sidebar}"></div>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <h1>Menú y productos</h1>
+        <p>Administra las categorías, precios y disponibilidad del menú.</p>
+    </div>
+
+    <div class="alert-m" th:if="${mensajeMenu != null}" th:text="${mensajeMenu}"></div>
+    <div class="alert-m" th:if="${errorMenu != null}" th:text="${errorMenu}"></div>
+
+    <div class="card-m mb-4">
+        <h3>Categorías</h3>
+
+        <form th:action="@{/admin/menu/categorias/crear}" method="post" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <input class="form-control" name="nombre"
+                       placeholder="Nueva categoría" required>
+            </div>
+            <div class="col-md-4">
+                <button class="btn-m w-100">Agregar categoría</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="tabla-m">
+                <thead>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Productos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${categorias}">
+                        <td>
+                            <form th:action="@{/admin/menu/categorias/{id}/renombrar(id=${c.id})}"
+                                  method="post" class="d-flex gap-2">
+                                <input class="form-control form-control-sm"
+                                       name="nombre" th:value="${c.nombre}"
+                                       th:disabled="${#lists.contains(basicas,c.nombre)}" required>
+                                <button class="btn-m-outline"
+                                        th:disabled="${#lists.contains(basicas,c.nombre)}">
+                                    Renombrar
+                                </button>
+                            </form>
+                        </td>
+
+                        <td th:text="${conteo.get(c.nombre)}"></td>
+
+                        <td>
+                            <span th:if="${#lists.contains(basicas,c.nombre)}">
+                                Base del sistema
+                            </span>
+
+                            <form th:unless="${#lists.contains(basicas,c.nombre)}"
+                                  th:action="@{/admin/menu/categorias/{id}/eliminar(id=${c.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Eliminar esta categoría?')">
+                                <button class="btn-m-outline"
+                                        th:disabled="${conteo.get(c.nombre) > 0}">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-m mb-4">
+        <h3 th:text="${productoEditar != null} ? 'Editar producto' : 'Nuevo producto'">
+            Nuevo producto
+        </h3>
+
+        <form th:action="${productoEditar != null} ?
+              @{/admin/menu/productos/{id}/actualizar(id=${productoEditar.id})} :
+              @{/admin/menu/productos/crear}"
+              method="post" class="row g-3">
+
+            <div class="col-md-3">
+                <label class="lbl-m">Nombre</label>
+                <input class="form-control" name="nombre"
+                       th:value="${productoEditar?.nombre}" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="lbl-m">Descripción</label>
+                <input class="form-control" name="descripcion"
+                       th:value="${productoEditar?.descripcion}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="lbl-m">Precio</label>
+                <input class="form-control" type="number" name="precio"
+                       min="1" step="100" th:value="${productoEditar?.precio}" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="lbl-m">Categoría</label>
+                <select class="form-select" name="categoria">
+                    <option th:each="c : ${categorias}" th:value="${c.nombre}"
+                            th:text="${c.nombre}"
+                            th:selected="${productoEditar != null and productoEditar.categoria == c.nombre}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn-m w-100"
+                        th:text="${productoEditar != null} ? 'Guardar' : 'Crear'">
+                    Crear
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="card-m">
+        <h3>Productos registrados</h3>
+
+        <div class="table-responsive">
+            <table class="tabla-m">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="p : ${comidas}">
+                        <td>
+                            <strong th:text="${p.nombre}"></strong><br>
+                            <small th:text="${p.descripcion}"></small>
+                        </td>
+                        <td th:text="${p.categoria}"></td>
+                        <td th:text="${'$ ' + #numbers.formatDecimal(p.precio,0,'POINT',0,'COMMA')}"></td>
+                        <td th:text="${p.disponible ? 'Disponible' : 'Agotado'}"></td>
+
+                        <td class="text-nowrap">
+                            <a class="btn-m-outline"
+                               th:href="@{/admin/menu(editarProducto=${p.id})}">
+                                Editar
+                            </a>
+
+                            <form th:action="@{/admin/menu/productos/{id}/disponibilidad(id=${p.id})}"
+                                  method="post" class="d-inline">
+                                <button class="btn-m-outline"
+                                        th:text="${p.disponible ? 'Marcar agotado' : 'Marcar disponible'}">
+                                </button>
+                            </form>
+
+                            <form th:action="@{/admin/menu/productos/{id}/eliminar(id=${p.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar este producto?')">
+                                <button class="btn-m-outline">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

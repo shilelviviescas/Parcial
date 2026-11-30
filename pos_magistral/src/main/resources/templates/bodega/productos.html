@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/layout :: head('Disponibilidad | MAGISTRAL')}"></head>
+
+<body>
+
+<header th:replace="~{fragmentos/navbar_personal :: navbar('BODEGA', 'productos')}"></header>
+
+<main class="section">
+    <div class="container">
+
+        <!-- ENCABEZADO -->
+        <div class="page-head">
+            <span class="section-kicker">Auxiliar de bodega</span>
+            <h1>Disponibilidad de productos</h1>
+            <p>Controla los productos disponibles para la venta en MAGISTRAL.</p>
+        </div>
+
+        <!-- MENSAJES -->
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i>
+            <span th:text="${mensaje}">Mensaje</span>
+        </div>
+
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span th:text="${error}">Error</span>
+        </div>
+
+        <!-- TABLA DE PRODUCTOS -->
+        <div class="tabla-wrap" th:if="${!#lists.isEmpty(comidas)}">
+
+            <table class="tabla-m">
+
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="c : ${comidas}">
+
+                        <td>
+                            <strong th:text="${c.nombre}">Producto</strong>
+                        </td>
+
+                        <td th:text="${c.categoria}">
+                            HAMBURGUESA
+                        </td>
+
+                        <td class="fw-semibold"
+                            th:text="'$ ' + ${#numbers.formatDecimal(c.precio, 1, 'POINT', 0, 'COMMA')}">
+                            $ 0
+                        </td>
+
+                        <td>
+                            <span class="chip negro" th:if="${c.disponible}">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Disponible
+                            </span>
+
+                            <span class="chip gris" th:unless="${c.disponible}">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Agotado
+                            </span>
+                        </td>
+
+                        <td class="text-end">
+
+                            <form th:action="@{/bodega/productos/{id}/disponibilidad(id=${c.id})}"
+                                  method="post">
+
+                                <button type="submit"
+                                        class="btn-m-outline"
+                                        th:classappend="${c.disponible} ? ' btn-m-danger' : ''"
+                                        th:title="${c.disponible} ? 'Marcar agotado' : 'Volver a disponible'">
+
+                                    <i class="bi"
+                                       th:classappend="${c.disponible} ? ' bi-x-circle' : ' bi-check-circle'"></i>
+
+                                    <span th:text="${c.disponible ? 'Marcar agotado' : 'Volver a disponible'}">
+                                        Cambiar
+                                    </span>
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SIN PRODUCTOS -->
+        <div class="card-m empty-state"
+             th:if="${#lists.isEmpty(comidas)}">
+
+            <i class="bi bi-box-seam"></i>
+
+            <strong>No hay productos registrados</strong>
+
+            <span>Cuando registres productos aparecerán aquí.</span>
+
+        </div>
+
+    </div>
+</main>
+
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+
+</body>
+</html>

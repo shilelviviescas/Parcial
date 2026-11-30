@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos/navbar_personal :: navbar('ANFITRION', 'mesas')}"></header>
+<main class="section">
+    <div class="container">
+        <div class="page-head">
+            <span class="section-kicker">Rol anfitrión</span>
+            <h1>Mesas y reservas</h1>
+            <p>Recibe a los clientes, asigna mesas libres y gestiona las reservas próximas.</p>
+        </div>
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+        </div>
+        <div class="stat-row">
+            <div class="stat"><strong th:text="${libres}">0</strong><span>Libres</span></div>
+            <div class="stat"><strong th:text="${ocupadas}">0</strong><span>Ocupadas</span></div>
+            <div class="stat"><strong th:text="${#lists.size(reservas)}">0</strong><span>Reservas próximas</span></div>
+        </div>
+        <h3 class="fw-bold mb-3"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Mesas</h3>
+        <div class="mesa-grid mb-5" th:if="${!#lists.isEmpty(mesas)}">
+            <article class="mesa-card" th:each="mesa : ${mesas}" th:classappend="${mesa.estado == 'OCUPADA'} ? 'ocupada'">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="mesa-label">Mesa</span>
+                    <span class="mesa-tag" th:text="${mesa.estado == 'OCUPADA' ? 'Ocupada' : 'Libre'}">Libre</span>
+                </div>
+                <div class="mesa-num" th:text="${mesa.numero}">1</div>
+                <div class="mesa-puestos">
+                    <i class="bi bi-people-fill me-1"></i><span th:text="${mesa.capacidad} + ' puestos'">4 puestos</span>
+                </div>
+                <div class="mesa-actions">
+                    <form th:if="${mesa.estado != 'OCUPADA'}" th:action="@{/anfitrion/mesas/{id}/asignar(id=${mesa.id})}" method="post">
+                        <button type="submit" class="btn-m btn-block"><i class="bi bi-person-check"></i> Asignar mesa</button>
+                    </form>
+                    <form th:if="${mesa.estado == 'OCUPADA' and mesa.pedidoActualId == null}" th:action="@{/anfitrion/mesas/{id}/liberar(id=${mesa.id})}" method="post">
+                        <button type="submit" class="btn-m-outline btn-block"><i class="bi bi-x-lg"></i> Liberar mesa</button>
+                    </form>
+                    <small th:if="${mesa.estado == 'OCUPADA' and mesa.pedidoActualId != null}">Atendida por el mesero</small>
+                </div>
+            </article>
+        </div>
+        <h3 class="fw-bold mb-3"><i class="bi bi-calendar-check me-2"></i>Reservas próximas</h3>
+        <div class="card-m" th:if="${!#lists.isEmpty(reservas)}">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Personas</th><th>Ocasión</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reservas}">
+                            <td th:text="${r.nombreCliente}">Cliente</td>
+                            <td th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="${r.hora}">19:00</td>
+                            <td th:text="${r.personas}">2</td>
+                            <td th:text="${r.ocasion}">Otra</td>
+                            <td><span class="chip negro" th:text="${r.estado}">PENDIENTE</span></td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <form th:if="${r.estado == 'PENDIENTE'}" th:action="@{/anfitrion/reservas/{id}/confirmar(id=${r.id})}" method="post">
+                                        <button type="submit" class="btn-m">Confirmar</button>
+                                    </form>
+                                    <form th:if="${r.estado != 'CANCELADA'}" th:action="@{/anfitrion/reservas/{id}/cancelar(id=${r.id})}" method="post">
+                                        <button type="submit" class="btn-m-outline">Cancelar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-m text-center" th:if="${#lists.isEmpty(reservas)}"><p class="mb-0">No hay reservas próximas.</p></div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+<script>setTimeout(function () { location.reload(); }, 30000);</script>
+</body>
+</html>

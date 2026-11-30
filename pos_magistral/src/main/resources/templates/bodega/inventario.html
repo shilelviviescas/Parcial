@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<link rel="stylesheet" th:href="@{/css/bodega.css}">
+<body>
+<header th:replace="~{fragmentos/navbar_personal :: navbar('BODEGA', 'inventario')}"></header>
+<main class="section">
+    <div class="container">
+        <div class="page-head">
+            <span class="section-kicker">Rol auxiliar de bodega</span>
+            <h1>Inventario</h1>
+            <p>Registra entradas, salidas y conteos. Cada movimiento queda con quién lo hizo y cuándo.</p>
+        </div>
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+        </div>
+        <div class="stat-row">
+            <div class="stat"><strong th:text="${#lists.size(insumos)}">0</strong><span>Insumos</span></div>
+            <div class="stat"><strong th:text="${bajos}">0</strong><span>Stock bajo</span></div>
+            <div class="stat"><strong th:text="${agotados}">0</strong><span>Agotados</span></div>
+        </div>
+        <!-- REGISTRAR INSUMO -->
+        <div class="card-m mb-4">
+            <h3 class="fw-bold mb-3">Registrar insumo</h3>
+            <form th:action="@{/bodega/insumos/crear}" method="post" class="row g-2">
+                <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre" required></div>
+                <div class="col-md-2"><input class="form-control" name="unidad" placeholder="Unidad" value="unidades"></div>
+                <div class="col-md-2"><input class="form-control" type="number" step="0.01" min="0" name="stock" placeholder="Stock inicial"></div>
+                <div class="col-md-2"><input class="form-control" type="number" step="0.01" min="0" name="stockMinimo" placeholder="Stock mínimo"></div>
+                <div class="col-md-2"><button class="btn-m w-100" type="submit">Guardar</button></div>
+            </form>
+        </div>
+        <!-- LISTA DE INSUMOS -->
+        <div class="tabla-wrap" th:if="${!#lists.isEmpty(insumos)}">
+            <table class="tabla-m">
+                <thead>
+                <tr>
+                    <th>Insumo</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Mínimo</th>
+                    <th>Estado</th>
+                    <th>Registrar movimiento</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${insumos}">
+                    <td><strong th:text="${i.nombre}">Insumo</strong></td>
+                    <td class="text-end">
+                        <strong th:text="${#numbers.formatDecimal(i.stock, 1, 'POINT', 2, 'COMMA')}">0</strong>
+                        <small class="text-secondary" th:text="${i.unidad}">kg</small>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(i.stockMinimo, 1, 'POINT', 2, 'COMMA')}">0</td>
+                    <td>
+                        <span class="chip gris" th:if="${i.agotado}">Agotado</span>
+                        <span class="chip negro" th:if="${i.stockBajo}">Stock bajo</span>
+                        <span class="chip" th:if="${!i.agotado and !i.stockBajo}">Disponible</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/bodega/insumos/{id}/movimiento(id=${i.id})}" method="post"
+                              class="d-flex flex-wrap gap-2">
+                            <select class="form-select" name="tipo" style="width:auto">
+                                <option value="ENTRADA">Entrada</option>
+                                <option value="SALIDA">Salida</option>
+                                <option value="AJUSTE">Ajuste (conteo)</option>
+                            </select>
+                            <input class="form-control" type="number" step="0.01" min="0" name="cantidad"
+                                   placeholder="Cantidad" style="width:110px" required>
+                            <input class="form-control" name="motivo" placeholder="Motivo" style="width:150px">
+                            <button class="btn-m" type="submit">Registrar</button>
+                        </form>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn-m-outline" th:href="@{/bodega/inventario(ver=${i.id})}">Historial</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- HISTORIAL DE UN INSUMO -->
+        <div class="card-m mt-4" th:if="${ver != null}">
+            <h3 class="fw-bold mb-3">Historial: <span th:text="${ver.nombre}">Insumo</span></h3>
+            <div class="table-responsive">
+                <table class="tabla-m">
+                    <thead>
+                    <tr><th>Fecha</th><th>Tipo</th><th class="text-end">Cantidad</th><th class="text-end">Quedó en</th><th>Motivo</th><th>Registró</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${movimientos}">
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</td>
+                        <td th:text="${m.tipo == 'ENTRADA' ? 'Entrada' : (m.tipo == 'SALIDA' ? 'Salida' : 'Ajuste')}">Entrada</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(m.cantidad, 1, 'POINT', 2, 'COMMA')}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(m.stockResultante, 1, 'POINT', 2, 'COMMA')}">0</td>
+                        <td th:text="${m.motivo}">Motivo</td>
+                        <td th:text="${m.por}">Nombre</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <a class="btn-m-outline mt-3" th:href="@{/bodega/inventario}">Cerrar historial</a>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

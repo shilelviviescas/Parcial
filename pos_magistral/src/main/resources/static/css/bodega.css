@@ -1,0 +1,333 @@
+
+/* =========================================
+   MAGISTRAL - MODULO DE BODEGA
+   Diseño compartido
+========================================= */
+
+:root {
+    --negro: #171717;
+    --gris-oscuro: #333333;
+    --gris: #777777;
+    --gris-claro: #eeeeee;
+    --fondo: #f5f5f5;
+    --blanco: #ffffff;
+    --borde: #e7e7e7;
+    --verde: #21834a;
+    --verde-fondo: #e8f5ec;
+    --rojo: #bd3434;
+    --rojo-fondo: #fbeaea;
+    --amarillo: #a16d0b;
+    --amarillo-fondo: #fff4dc;
+}
+
+body {
+    background: var(--fondo);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--negro);
+}
+
+.section {
+    min-height: 80vh;
+    padding: 45px 0 65px;
+}
+
+.section .container {
+    max-width: 1250px;
+}
+
+/* ENCABEZADOS */
+
+.page-head {
+    margin-bottom: 30px;
+}
+
+.section-kicker {
+    display: inline-block;
+    color: var(--gris);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.page-head h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
+
+.page-head p {
+    color: var(--gris);
+    font-size: 15px;
+    margin: 0;
+}
+
+/* TARJETAS */
+
+.card-m,
+.stat {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.035);
+}
+
+.card-m {
+    padding: 25px;
+}
+
+.card-m h3 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+/* ESTADÍSTICAS */
+
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-left: 4px solid var(--negro);
+}
+
+.stat strong {
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.stat span {
+    color: var(--gris);
+    font-size: 14px;
+}
+
+/* TABLAS */
+
+.tabla-wrap {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    overflow-x: auto;
+    box-shadow: 0 5px 20px rgba(0,0,0,.035);
+}
+
+.tabla-m {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.tabla-m thead {
+    background: var(--negro);
+    color: var(--blanco);
+}
+
+.tabla-m th {
+    padding: 17px 18px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+
+.tabla-m td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.tabla-m tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-m tbody tr:hover {
+    background: #fafafa;
+}
+
+.tabla-m td strong {
+    font-weight: 700;
+}
+
+/* ESTADOS */
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.chip.negro {
+    background: var(--verde-fondo);
+    color: var(--verde);
+}
+
+.chip.gris {
+    background: var(--rojo-fondo);
+    color: var(--rojo);
+}
+
+.chip.amarillo {
+    background: var(--amarillo-fondo);
+    color: var(--amarillo);
+}
+
+/* BOTONES */
+
+.btn-m,
+.btn-m-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.btn-m {
+    background: var(--negro);
+    color: var(--blanco);
+    border: 1px solid var(--negro);
+}
+
+.btn-m:hover {
+    background: #444;
+    border-color: #444;
+    color: var(--blanco);
+}
+
+.btn-m-outline {
+    background: var(--blanco);
+    color: var(--negro);
+    border: 1px solid #cccccc;
+}
+
+.btn-m-outline:hover {
+    background: var(--negro);
+    border-color: var(--negro);
+    color: var(--blanco);
+}
+
+.btn-m-danger {
+    color: var(--rojo);
+    border: 1px solid #e8baba;
+    background: var(--blanco);
+}
+
+.btn-m-danger:hover {
+    color: white;
+    background: var(--rojo);
+    border-color: var(--rojo);
+}
+
+/* FORMULARIOS */
+
+.form-control,
+.form-select {
+    min-height: 42px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gris-oscuro);
+    box-shadow: 0 0 0 3px rgba(0,0,0,.07);
+}
+
+/* MENSAJES */
+
+.alert-m {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: #eeeeee;
+    border: 1px solid #dddddd;
+    color: var(--negro);
+    font-size: 14px;
+}
+
+/* ESTADOS VACÍOS */
+
+.empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--gris);
+}
+
+.empty-state i {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.empty-state strong {
+    display: block;
+    color: var(--negro);
+    margin-bottom: 5px;
+}
+
+/* HISTORIAL */
+
+.history-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .section {
+        padding: 30px 0 45px;
+    }
+
+    .stat-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat {
+        padding: 17px;
+    }
+
+    .stat strong {
+        font-size: 27px;
+    }
+
+    .card-m {
+        padding: 18px;
+    }
+
+    .page-head h1 {
+        font-size: 29px;
+    }
+}

@@ -2,25 +2,20 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
 <body>
-
 <header th:replace="~{fragmentos/navbar_cliente :: navbar('pedidos')}"></header>
-
 <main class="section">
     <div class="container">
-
         <div class="page-head">
             <span class="section-kicker">Rol cliente</span>
             <h1>Mis pedidos</h1>
-            <p>Tus pedidos a domicilio y su factura.</p>
+            <p>Tus pedidos a domicilio, su estado y su factura.</p>
         </div>
-
         <div class="alert-m" role="status" th:if="${mensaje != null}">
             <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
         </div>
         <div class="alert-m" role="alert" th:if="${error != null}">
             <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
         </div>
-
         <div class="tabla-wrap" th:if="${!#lists.isEmpty(pedidos)}">
             <table class="tabla-m">
                 <thead>
@@ -37,8 +32,8 @@
                     <td th:text="${p.metodoPagoElegido == 'TARJETA' ? 'Tarjeta' : (p.metodoPagoElegido == 'TRANSFERENCIA' ? 'Transferencia' : 'Efectivo')}">Efectivo</td>
                     <td>
                         <span class="chip"
-                              th:classappend="${p.estado == 'TOMADO'} ? 'negro' : (${p.estado == 'CANCELADO'} ? 'gris')"
-                              th:text="${p.estado == 'TOMADO' ? 'Recibido' : (p.estado == 'PAGADO' ? 'Pagado' : (p.estado == 'CANCELADO' ? 'Cancelado' : 'Finalizado'))}">Recibido</span>
+                              th:classappend="${p.estado == 'CANCELADO'} ? 'gris' : 'negro'"
+                              th:text="${p.estadoParaCliente}">Recibido</span>
                     </td>
                     <td class="text-end">
                         <a class="btn-m-outline" th:href="@{/cliente/pedidos/{id}/factura(id=${p.id})}">
@@ -49,16 +44,13 @@
                 </tbody>
             </table>
         </div>
-
         <div class="card-m text-center" th:if="${#lists.isEmpty(pedidos)}">
             <h3 class="fw-bold">Todavía no has pedido</h3>
             <p>Arma tu primer pedido desde el menú.</p>
             <a class="btn-m" th:href="@{/cliente/menu}">Ir al menú <i class="bi bi-arrow-right"></i></a>
         </div>
-
     </div>
 </main>
-
 <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
 </body>
 </html>

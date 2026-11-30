@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmentos/layout :: head('Cocina | MAGISTRAL')}"></head>
+
+<body class="bg-light">
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Panel de cocina</h1>
+            <p class="text-muted mb-0">
+                Consulta las comandas y actualiza su preparación.
+            </p>
+        </div>
+        <span class="badge bg-dark fs-6">MAGISTRAL</span>
+    </div>
+
+    <div th:if="${mensaje}" class="alert alert-success"
+         th:text="${mensaje}"></div>
+
+    <div th:if="${error}" class="alert alert-danger"
+         th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(pedidos)}"
+         class="alert alert-info text-center">
+        No hay pedidos pendientes para cocina.
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-12" th:each="p : ${pedidos}">
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-dark text-white
+                            d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        Comanda #<span th:text="${p.numeroOrden}"></span>
+                    </h5>
+
+                    <span class="badge bg-warning text-dark"
+                          th:text="${p.estadoPreparacion}">
+                    </span>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Tipo:</strong>
+                            <span th:text="${p.tipo}"></span>
+                        </div>
+
+                        <div class="col-md-4"
+                             th:if="${p.tipo == 'MESA'}">
+                            <strong>Mesa:</strong>
+                            <span th:text="${p.numeroMesa}"></span>
+                        </div>
+
+                        <div class="col-md-4"
+                             th:if="${p.tipo == 'DOMICILIO'}">
+                            <strong>Cliente:</strong>
+                            <span th:text="${p.nombreRecibe}"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <strong>Fecha:</strong>
+                            <span th:text="${p.fecha}"></span>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold">Productos solicitados</h6>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cantidad</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="item : ${p.items}">
+                                    <td th:text="${item.nombre}"></td>
+                                    <td class="text-center"
+                                        th:text="${item.cantidad}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form th:action="@{/cocinero/pedidos/{id}/actualizar(id=${p.id})}"
+                          method="post">
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">
+                                    Estado de preparación
+                                </label>
+
+                                <select name="estadoPreparacion"
+                                        class="form-select" required>
+
+                                    <option value="RECIBIDO"
+                                            th:selected="${p.estadoPreparacion == 'RECIBIDO'}">
+                                        Recibido
+                                    </option>
+
+                                    <option value="EN_PREPARACION"
+                                            th:selected="${p.estadoPreparacion == 'EN_PREPARACION'}">
+                                        En preparación
+                                    </option>
+
+                                    <option value="LISTO"
+                                            th:selected="${p.estadoPreparacion == 'LISTO'}">
+                                        Listo
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">
+                                    Responsable de cocina
+                                </label>
+
+                                <select name="responsableCocina"
+                                        class="form-select" required>
+
+                                    <option value="CHEF"
+                                            th:selected="${p.responsableCocina == 'CHEF'}">
+                                        Chef principal
+                                    </option>
+
+                                    <option value="AUXILIAR"
+                                            th:selected="${p.responsableCocina == 'AUXILIAR'}">
+                                        Auxiliar de cocina
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <button type="submit"
+                                        class="btn btn-dark w-100">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                    Actualizar comanda
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/}" class="btn btn-outline-secondary">
+            Volver al inicio
+        </a>
+    </div>
+
+</div>
+
+<div th:replace="~{fragmentos/layout :: scripts}"></div>
+
+</body>
+</html>

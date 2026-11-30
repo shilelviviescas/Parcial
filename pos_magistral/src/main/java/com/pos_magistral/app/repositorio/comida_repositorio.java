@@ -12,4 +12,6 @@ public interface comida_repositorio extends MongoRepository<comida, String> {
     List<comida> findByCategoria(String categoria);
 
     List<comida> findByDisponibleTrue();
+
+    long countByCategoria(String categoria);
 }

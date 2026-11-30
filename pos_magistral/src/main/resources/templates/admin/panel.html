@@ -2,7 +2,6 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
 <body>
-
 <header class="sticky-top">
     <nav class="navbar"><div class="container py-1">
         <a class="navbar-brand" th:href="@{/admin/panel}">
@@ -11,19 +10,18 @@
         <a class="nav-link" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-1"></i> Salir</a>
     </div></nav>
 </header>
-
 <main class="section">
 <div class="container">
-
     <div class="page-head">
         <span class="section-kicker">Rol administrador</span>
         <h1>Panel de administración</h1>
         <p>Hola, <span th:text="${nombre}">Admin</span>.</p>
     </div>
-
+    <div class="mb-4 d-flex flex-wrap gap-2">
+        <a class="btn-m" th:href="@{/admin/reportes}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
+    </div>
     <div class="alert-m" th:if="${mensaje != null}"><i class="bi bi-info-circle-fill"></i> <span th:text="${mensaje}"></span></div>
     <div class="alert-m" th:if="${error != null}"><i class="bi bi-exclamation-circle-fill"></i> <span th:text="${error}"></span></div>
-
     <!-- VENTAS -->
     <div class="row g-3 mb-4">
         <div class="col-md-6"><div class="card-m">
@@ -37,7 +35,6 @@
             <small class="text-secondary"><span th:text="${pagosMes}">0</span> pagos</small>
         </div></div>
     </div>
-
     <!-- CREAR USUARIO -->
     <div class="card-m mb-4">
         <h3 class="fw-bold mb-3">Crear usuario</h3>
@@ -50,12 +47,17 @@
                     <option value="CAJERO">Cajero</option>
                     <option value="MESERO">Mesero</option>
                     <option value="CLIENTE">Cliente</option>
+                    <option value="COCINERO">Cocinero</option>
+                    <option value="BODEGA">Auxiliar de bodega</option>
+                    <option value="DOMICILIARIO">Domiciliario</option>
+                    <option value="GERENTE">Gerente</option>
+                    <option value="ANFITRION">Anfitrión / Recepcionista</option>
+                    <option value="CHEF">Chef principal</option>
                 </select>
             </div>
             <div class="col-md-2"><button class="btn-m w-100" type="submit">Crear</button></div>
         </form>
     </div>
-
     <!-- EDITAR DATOS DE FACTURA -->
     <div class="card-m mb-4" th:if="${editar != null}">
         <h3 class="fw-bold mb-3">Datos de facturación: <span th:text="${editar.nombre}"></span></h3>
@@ -74,7 +76,6 @@
             </div>
         </form>
     </div>
-
     <!-- USUARIOS -->
     <div class="card-m mb-4">
         <h3 class="fw-bold mb-3">Usuarios</h3>
@@ -95,7 +96,6 @@
         </table>
         </div>
     </div>
-
     <!-- APERTURAS Y CIERRES DE CAJA -->
     <div class="card-m mb-4">
         <h3 class="fw-bold mb-3">Aperturas y cierres de caja</h3>
@@ -124,10 +124,8 @@
         </table>
         </div>
     </div>
-
 </div>
 </main>
-
 <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
 </body>
 </html>

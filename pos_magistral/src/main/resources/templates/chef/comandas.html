@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head(${titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos/navbar_personal :: navbar('CHEF', 'comandas')}"></header>
+<main class="section">
+    <div class="container">
+        <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="section-kicker">Rol chef principal</span>
+                <h1>Coordinación de cocina</h1>
+                <p>Prioriza las comandas y supervisa el estado de todos los pedidos de hoy.</p>
+            </div>
+            <a class="btn-m-outline" th:href="@{/chef/comandas}"><i class="bi bi-arrow-clockwise"></i> Actualizar</a>
+        </div>
+        <div class="alert-m" role="status" th:if="${mensaje != null}">
+            <i class="bi bi-info-circle-fill"></i><span th:text="${mensaje}">Mensaje</span>
+        </div>
+        <div class="alert-m" role="alert" th:if="${error != null}">
+            <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+        </div>
+        <div class="stat-row">
+            <div class="stat"><strong th:text="${#lists.size(pendientes)}">0</strong><span>Pendientes</span></div>
+            <div class="stat"><strong th:text="${#lists.size(preparando)}">0</strong><span>En preparación</span></div>
+            <div class="stat"><strong th:text="${#lists.size(listos)}">0</strong><span>Listos</span></div>
+        </div>
+        <div class="row g-4">
+            <!-- PENDIENTES -->
+            <div class="col-lg-4">
+                <h3 class="fw-bold mb-3"><i class="bi bi-hourglass-split me-2"></i>Pendientes</h3>
+                <div class="card-m mb-3" th:each="p : ${pendientes}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong th:text="'#' + ${p.numeroOrden}">#1</strong>
+                            <span class="chip negro ms-1" th:text="${p.domicilio ? 'Domicilio' : 'Mesa ' + p.numeroMesa}">Mesa 1</span>
+                            <span class="chip ms-1" th:if="${p.prioritario}"><i class="bi bi-flag-fill"></i> Prioridad</span>
+                        </div>
+                        <small class="text-secondary" th:text="${#temporals.format(p.fecha, 'HH:mm')}">12:00</small>
+                    </div>
+                    <p class="mb-2 text-secondary" th:text="${p.nombreCliente}">Cliente</p>
+                    <ul class="mb-3">
+                        <li th:each="item : ${p.items}" th:if="${item.paraCocina}">
+                            <strong th:text="${item.cantidad} + ' ×'">2 ×</strong> <span th:text="${item.nombre}">Plato</span>
+                        </li>
+                    </ul>
+                    <div class="d-grid gap-2">
+                        <form th:action="@{/chef/pedidos/{id}/preparar(id=${p.id})}" method="post">
+                            <button type="submit" class="btn-m btn-block"><i class="bi bi-play-fill"></i> Empezar a preparar</button>
+                        </form>
+                        <form th:action="@{/chef/pedidos/{id}/prioridad(id=${p.id})}" method="post">
+                            <button type="submit" class="btn-m-outline btn-block">
+                                <i class="bi bi-flag"></i> <span th:text="${p.prioritario ? 'Quitar prioridad' : 'Priorizar'}">Priorizar</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-m text-center" th:if="${#lists.isEmpty(pendientes)}"><p class="mb-0">Sin órdenes pendientes.</p></div>
+            </div>
+            <!-- EN PREPARACIÓN -->
+            <div class="col-lg-4">
+                <h3 class="fw-bold mb-3"><i class="bi bi-fire me-2"></i>En preparación</h3>
+                <div class="card-m mb-3" th:each="p : ${preparando}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong th:text="'#' + ${p.numeroOrden}">#1</strong>
+                            <span class="chip negro ms-1" th:text="${p.domicilio ? 'Domicilio' : 'Mesa ' + p.numeroMesa}">Mesa 1</span>
+                            <span class="chip ms-1" th:if="${p.prioritario}"><i class="bi bi-flag-fill"></i> Prioridad</span>
+                        </div>
+                        <small class="text-secondary" th:text="${#temporals.format(p.fecha, 'HH:mm')}">12:00</small>
+                    </div>
+                    <p class="mb-2 text-secondary" th:text="${p.nombreCliente}">Cliente</p>
+                    <ul class="mb-3">
+                        <li th:each="item : ${p.items}" th:if="${item.paraCocina}">
+                            <strong th:text="${item.cantidad} + ' ×'">2 ×</strong> <span th:text="${item.nombre}">Plato</span>
+                        </li>
+                    </ul>
+                    <form th:action="@{/chef/pedidos/{id}/listo(id=${p.id})}" method="post">
+                        <button type="submit" class="btn-m btn-block"><i class="bi bi-check2-circle"></i> Marcar listo</button>
+                    </form>
+                </div>
+                <div class="card-m text-center" th:if="${#lists.isEmpty(preparando)}"><p class="mb-0">Nada en preparación.</p></div>
+            </div>
+            <!-- LISTOS -->
+            <div class="col-lg-4">
+                <h3 class="fw-bold mb-3"><i class="bi bi-check2-all me-2"></i>Listos</h3>
+                <div class="card-m mb-3" th:each="p : ${listos}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong th:text="'#' + ${p.numeroOrden}">#1</strong>
+                            <span class="chip negro ms-1" th:text="${p.domicilio ? 'Domicilio' : 'Mesa ' + p.numeroMesa}">Mesa 1</span>
+                        </div>
+                        <small class="text-secondary" th:text="${#temporals.format(p.fecha, 'HH:mm')}">12:00</small>
+                    </div>
+                    <p class="mb-0 text-secondary" th:text="${p.nombreCliente}">Cliente</p>
+                    <small class="text-secondary" th:text="${p.domicilio ? 'Esperando al domiciliario' : 'Esperando al mesero'}">Esperando</small>
+                </div>
+                <div class="card-m text-center" th:if="${#lists.isEmpty(listos)}"><p class="mb-0">Sin órdenes listas.</p></div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+<script>setTimeout(function () { location.reload(); }, 20000);</script>
+</body>
+</html>

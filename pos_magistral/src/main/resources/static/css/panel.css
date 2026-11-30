@@ -436,3 +436,7 @@ label.lbl-m {
     text-transform: uppercase;
 }
 .chip.gris { background: #E8E8E8; color: #555555; border-color: #777777; text-decoration: line-through; }
+/* TABLAS (blanco y negro) */
+.table thead th { background: #000000; color: #FFFFFF; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; border: none; }
+.table tbody td { border-color: #E8E8E8; }
+.table-responsive { border: 2px solid #000000; border-radius: 6px; }

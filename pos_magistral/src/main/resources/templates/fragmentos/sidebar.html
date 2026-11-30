@@ -1,0 +1,47 @@
+
+<aside th:fragment="sidebar" class="sidebar">
+
+    <div class="sidebar-brand">
+        <a th:href="@{/admin/panel}">
+            <img th:src="@{/img/logo.png}" alt="MAGISTRAL">
+        </a>
+        <span>ADMINISTRACIÓN</span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <a th:href="@{/admin/panel}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Inicio</span>
+        </a>
+
+        <a th:href="@{/anfitrion/mesas}">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span>Mesas</span>
+        </a>
+
+        <a th:href="@{/admin/usuarios}">
+            <i class="bi bi-people"></i>
+            <span>Usuarios</span>
+        </a>
+
+        <a th:href="@{/admin/menu}">
+            <i class="bi bi-egg-fried"></i>
+            <span>Menú y productos</span>
+        </a>
+
+        <a th:href="@{/admin/caja}">
+            <i class="bi bi-cash-stack"></i>
+            <span>Caja</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a th:href="@{/logout}">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Cerrar sesión</span>
+        </a>
+    </div>
+
+</aside>
